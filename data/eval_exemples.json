@@ -1,0 +1,902 @@
+[
+ {
+  "id": "155",
+  "question": "Update the 'player_achievements' table to mark achievements as 'completed' where the achievement_difficulty is 'easy'",
+  "schema": "CREATE TABLE player_achievements (achievement_id INT, player_id INT, achievement_name TEXT, achievement_difficulty TEXT);",
+  "sql": "WITH easy_achievements AS (UPDATE player_achievements SET completed = 'true' WHERE achievement_difficulty = 'easy') SELECT * FROM easy_achievements;",
+  "explication": "The SQL query updates the 'completed' column to 'true' in the 'player_achievements' table for achievements with a difficulty of 'easy' and returns the updated records.",
+  "domaine": "gaming industry",
+  "complexite": "CTEs"
+ },
+ {
+  "id": "5249",
+  "question": "Decrease agricultural automation trends data for sensor_id 14 by 10% recorded before '2022-03-15'",
+  "schema": "CREATE TABLE automation_trends (sensor_id INT, trend_date DATE, automation_level INT);",
+  "sql": "WITH updated_data AS (UPDATE automation_trends SET automation_level = automation_level - (automation_level * 0.1) WHERE sensor_id = 14 AND trend_date < '2022-03-15' RETURNING *) SELECT * FROM updated_data;",
+  "explication": "This query creates a Common Table Expression (CTE) named 'updated_data' which decreases the automation level by 10% for sensor_id 14 before the specified date. The RETURNING clause is used to get the updated records. Finally, the SELECT statement retrieves the updated records from the CTE.",
+  "domaine": "precision agriculture",
+  "complexite": "CTEs"
+ },
+ {
+  "id": "4580",
+  "question": "Update the species ID to 3 for the marine life sighting with ID 2",
+  "schema": "CREATE TABLE marine_life_sightings (id INT PRIMARY KEY, species_id INT, location VARCHAR(255), date DATE);",
+  "sql": "WITH cte_sightings AS (UPDATE marine_life_sightings SET species_id = 3 WHERE id = 2 RETURNING id, species_id, location, date) SELECT * FROM cte_sightings;",
+  "explication": "The SQL query uses a CTE to update the species ID to 3 for the sighting with ID 2 and returns the updated row's data.",
+  "domaine": "oceanography",
+  "complexite": "CTEs"
+ },
+ {
+  "id": "718",
+  "question": "Delete the permit with number 2021-020",
+  "schema": "CREATE TABLE building_permits (permit_number TEXT, contractor TEXT);",
+  "sql": "WITH cte AS (DELETE FROM building_permits WHERE permit_number = '2021-020') SELECT * FROM cte;",
+  "explication": "This query deletes the permit with number 2021-020. It does this by creating a common table expression (cte) that performs the delete operation. The cte then selects all records from the deleted table.",
+  "domaine": "construction",
+  "complexite": "CTEs"
+ },
+ {
+  "id": "2889",
+  "question": "Update the temperature of the record from 2011 to -18.5",
+  "schema": "CREATE TABLE climate (id INT PRIMARY KEY, year INT, temperature FLOAT, precipitation FLOAT, location VARCHAR(100));",
+  "sql": "WITH upd AS (UPDATE climate SET temperature = -18.5 WHERE year = 2011) SELECT id, year, temperature, precipitation, location FROM climate;",
+  "explication": "This query updates the temperature of the record from 2011 to -18.5. It uses a Common Table Expression (CTE) to perform the update operation.",
+  "domaine": "arctic research",
+  "complexite": "CTEs"
+ },
+ {
+  "id": "2124",
+  "question": "Delete records in the \"guests\" table with the name \"John Smith\"",
+  "schema": "CREATE TABLE guests (id INT, name VARCHAR(50));",
+  "sql": "WITH cte AS (DELETE FROM guests WHERE name = 'John Smith') SELECT * FROM cte;",
+  "explication": "The CTE deletes records from the \"guests\" table with the name \"John Smith\" and then returns the deleted records.",
+  "domaine": "hospitality technology",
+  "complexite": "CTEs"
+ },
+ {
+  "id": "3917",
+  "question": "Delete records in the cannabis_producers table where the license_type is 'Infuser'",
+  "schema": "CREATE TABLE cannabis_producers (id INT PRIMARY KEY, name VARCHAR(255), state VARCHAR(2), license_type VARCHAR(255), license_number INT);",
+  "sql": "WITH cte1 AS (DELETE FROM cannabis_producers WHERE license_type = 'Infuser') SELECT * FROM cte1;",
+  "explication": "This query creates a CTE named cte1 that deletes records from the cannabis_producers table where the license_type is 'Infuser'. The SELECT statement from cte1 is used to return the deleted records.",
+  "domaine": "cannabis industry",
+  "complexite": "CTEs"
+ },
+ {
+  "id": "1998",
+  "question": "Delete records with a start_date after 2023 in the economic_diversification table",
+  "schema": "CREATE TABLE economic_diversification (id INT PRIMARY KEY, name VARCHAR(255), description TEXT, start_date DATE, end_date DATE);",
+  "sql": "WITH cte AS (DELETE FROM economic_diversification WHERE start_date > '2023-01-01') SELECT * FROM cte;",
+  "explication": "The CTE deletes records with a start_date after 2023 from the economic_diversification table, and then the SELECT statement returns all records from the CTE.",
+  "domaine": "rural development",
+  "complexite": "CTEs"
+ },
+ {
+  "id": "5312",
+  "question": "What is the age distribution of traditional artists in India?",
+  "schema": "CREATE TABLE traditional_artists (id INT PRIMARY KEY, name TEXT, age INT, art_form TEXT, country TEXT);",
+  "sql": "WITH age_groups AS (VALUES (0, 20), (21, 40), (41, 60), (61, 120)) SELECT art_form, SUM(CASE WHEN age >= age_groups.col1 AND age < age_groups.col2 THEN 1 ELSE 0 END) AS artist_count FROM traditional_artists, age_groups WHERE country = 'India' GROUP BY art_form;",
+  "explication": "This query creates a CTE named age_groups with predefined age ranges. It then joins the traditional_artists table and the age_groups CTE, counting the number of artists in each age range for each art form in India.",
+  "domaine": "cultural preservation",
+  "complexite": "CTEs"
+ },
+ {
+  "id": "4599",
+  "question": "Update the description of a sustainable urbanism initiative in the sustainable_urbanism_initiatives table",
+  "schema": "CREATE TABLE public.sustainable_urbanism_initiatives (id SERIAL PRIMARY KEY, initiative_name VARCHAR(255), initiative_description TEXT, city_name VARCHAR(255), state_name VARCHAR(255));",
+  "sql": "WITH updated_initiative AS (UPDATE public.sustainable_urbanism_initiatives SET initiative_description = 'Promotes green spaces, sustainable transportation, and energy-efficient buildings in urban areas' WHERE initiative_name = 'Green City Program' RETURNING *) INSERT INTO public.sustainable_urbanism_initiatives (initiative_name, initiative_description, city_name, state_name) SELECT initiative_name, initiative_description, city_name, state_name FROM updated_initiative;",
+  "explication": "The SQL query first updates the 'initiative_description' of the 'Green City Program' initiative in the 'sustainable_urbanism_initiatives' table to a more detailed description. The UPDATE statement uses a RETURNING clause to capture the updated record in a CTE named 'updated_initiative'. The INSERT statement then inserts the updated record back into the 'sustainable_urbanism_initiatives' table.",
+  "domaine": "real estate",
+  "complexite": "CTEs"
+ },
+ {
+  "id": "4424",
+  "question": "Update population of 'Reindeer' in animals table by 30%",
+  "schema": "CREATE TABLE animals (id INT PRIMARY KEY, species VARCHAR(50), population INT, region VARCHAR(50));",
+  "sql": "WITH cte AS (UPDATE animals SET population = population * 1.3 WHERE species = 'Reindeer') SELECT * FROM animals;",
+  "explication": "This query first creates a CTE that updates the population of the 'Reindeer' species in the animals table by 30%. It then returns all records from the animals table.",
+  "domaine": "arctic research",
+  "complexite": "CTEs"
+ },
+ {
+  "id": "1931",
+  "question": "Delete records in the 'renewable' table where type is not 'wind' or 'solar'",
+  "schema": "CREATE TABLE renewable ( id INT PRIMARY KEY, type VARCHAR(20), capacity FLOAT );",
+  "sql": "WITH cte AS (DELETE FROM renewable WHERE type NOT IN ('wind', 'solar')) DELETE FROM cte;",
+  "explication": "A CTE is created to delete records from the \"renewable\" table where the type is neither 'wind' nor 'solar'. The DELETE operation is then executed on the CTE.",
+  "domaine": "energy",
+  "complexite": "CTEs"
+ },
+ {
+  "id": "2126",
+  "question": "Calculate the total quantity of renewable and non-renewable resources in each Arctic region.",
+  "schema": "CREATE TABLE Resources (id INT PRIMARY KEY, resource VARCHAR(255), region VARCHAR(255), quantity INT);",
+  "sql": "SELECT region, SUM(CASE WHEN resource IN ('oil', 'wind') THEN quantity ELSE 0 END) as total_quantity FROM Resources GROUP BY region;",
+  "explication": "This SQL query calculates the total quantity of renewable and non-renewable resources in each Arctic region by using the GROUP BY clause to group the records by region. The CASE statement checks if the resource is either oil or wind and sums the quantity for these resources only.",
+  "domaine": "arctic research",
+  "complexite": "aggregation"
+ },
+ {
+  "id": "4560",
+  "question": "What was the total energy consumption in New York for the year 2020, segmented by renewable and non-renewable sources?",
+  "schema": "CREATE TABLE energy_consumption (state VARCHAR(20), year INT, energy_type VARCHAR(10), consumption FLOAT);",
+  "sql": "SELECT state, year, SUM(CASE WHEN energy_type = 'Renewable' THEN consumption ELSE 0 END) AS renewable_consumption, SUM(CASE WHEN energy_type = 'Non-Renewable' THEN consumption ELSE 0 END) AS non_renewable_consumption FROM energy_consumption WHERE state = 'New York' AND year = 2020 GROUP BY state, year;",
+  "explication": "The query calculates the total energy consumption in New York for the year 2020, by summing up the consumption for both renewable and non-renewable sources separately using conditional aggregation (CASE statement).",
+  "domaine": "energy",
+  "complexite": "aggregation"
+ },
+ {
+  "id": "1363",
+  "question": "What is the total number of tourists who visited Australia and New Zealand in 2021, grouped by month?",
+  "schema": "CREATE TABLE tourism_stats (country VARCHAR(255), year INT, month INT, visitors INT);",
+  "sql": "SELECT country, SUM(visitors) as total_visitors FROM tourism_stats WHERE country IN ('Australia', 'New Zealand') AND year = 2021 GROUP BY country, month;",
+  "explication": "This query calculates the total number of tourists who visited Australia and New Zealand in 2021, grouped by month. It filters the tourism_stats table to only include rows with country 'Australia' or 'New Zealand' and year 2021, and then groups the results by the country and month and calculates the sum of visitors for each group.",
+  "domaine": "tourism",
+  "complexite": "aggregation"
+ },
+ {
+  "id": "5660",
+  "question": "What is the average number of refugees helped per disaster in each country?",
+  "schema": "CREATE TABLE disasters (disaster_id INT, country VARCHAR(50), refugees_helped INT);",
+  "sql": "SELECT country, AVG(refugees_helped) AS avg_refugees_per_disaster FROM disasters GROUP BY country",
+  "explication": "This query calculates the average number of refugees helped per disaster in each country by joining the disasters table with itself, grouping the results by country, and calculating the average number of refugees helped for each group.",
+  "domaine": "humanitarian aid",
+  "complexite": "aggregation"
+ },
+ {
+  "id": "3415",
+  "question": "How many public awareness campaigns were launched in February and August in the 'campaigns' schema?",
+  "schema": "CREATE TABLE campaigns (campaign_id INT, launch_date DATE);",
+  "sql": "SELECT EXTRACT(MONTH FROM launch_date) AS month, COUNT(*) AS campaigns_launched FROM campaigns WHERE EXTRACT(MONTH FROM launch_date) IN (2, 8) GROUP BY month;",
+  "explication": "This query counts the number of public awareness campaigns launched in February and August in the 'campaigns' schema by extracting the month from the launch_date and filtering the records where the month is February or August. It then groups the records by month and counts the number of records in each group.",
+  "domaine": "mental health",
+  "complexite": "aggregation"
+ },
+ {
+  "id": "529",
+  "question": "Find the total population of each animal species in the reserve, ordered by total population in descending order.",
+  "schema": "CREATE TABLE animal_population (species VARCHAR(255), reserve VARCHAR(255), population INT);",
+  "sql": "SELECT species, SUM(population) AS total_population FROM animal_population GROUP BY species ORDER BY total_population DESC;",
+  "explication": "The SQL query calculates the total population for each animal species by using the SUM function and grouping by the species field. It then orders the results in descending order based on the total population using the ORDER BY clause.",
+  "domaine": "wildlife conservation",
+  "complexite": "aggregation"
+ },
+ {
+  "id": "2534",
+  "question": "Show total number of union members by state",
+  "schema": "CREATE TABLE union_members (id INT, name VARCHAR(50), state VARCHAR(2), city VARCHAR(20), occupation VARCHAR(20));",
+  "sql": "SELECT state, COUNT(*) as total_members FROM union_members GROUP BY state;",
+  "explication": "* This SQL statement shows the total number of union members by state from the union_members table.* * The SELECT keyword is followed by the state column and the COUNT function to count the number of rows for each state.* * The GROUP BY keyword groups the result by the state column.*",
+  "domaine": "trade unions",
+  "complexite": "aggregation"
+ },
+ {
+  "id": "2325",
+  "question": "How many traffic violations were issued in 2019, broken down by violation type and city?",
+  "schema": "CREATE TABLE TrafficViolations (Year INT, ViolationType VARCHAR(255), City VARCHAR(255), Count INT);",
+  "sql": "SELECT ViolationType, City, COUNT(*) AS ViolationCount FROM TrafficViolations WHERE Year = 2019 GROUP BY ViolationType, City;",
+  "explication": "This query lists the number of traffic violations issued in 2019, broken down by violation type and city. It filters the TrafficViolations table for the specified year, then groups the results by violation type and city, counting the number of violations for each combination.",
+  "domaine": "government services",
+  "complexite": "aggregation"
+ },
+ {
+  "id": "1689",
+  "question": "Find the total number of spacecraft launched by each company, grouped by company name and ordered by the total number of spacecraft launched.",
+  "schema": "CREATE TABLE Space_Missions(id INT, mission_name VARCHAR(50), launch_date DATE, spacecraft_manufacturer VARCHAR(50));",
+  "sql": "SELECT spacecraft_manufacturer, COUNT(*) as Total_Spacecraft_Launched FROM Space_Missions GROUP BY spacecraft_manufacturer ORDER BY Total_Spacecraft_Launched DESC;",
+  "explication": "The query uses the COUNT(*) function to get the number of spacecraft launched by each company and the GROUP BY clause to group the results by company name. The ORDER BY clause sorts the results in descending order based on the total number of spacecraft launched.",
+  "domaine": "space exploration",
+  "complexite": "aggregation"
+ },
+ {
+  "id": "467",
+  "question": "What is the minimum sustainability score for each textile material?",
+  "schema": "CREATE TABLE TextileSources (SourceID INT, Country VARCHAR(255), Material VARCHAR(255), SustainabilityScore INT);",
+  "sql": "SELECT Material, MIN(SustainabilityScore) AS MinSustainabilityScore FROM TextileSources GROUP BY Material;",
+  "explication": "This SQL query calculates the minimum sustainability score for each textile material by grouping the results by 'Material' and finding the minimum 'SustainabilityScore' for each group.",
+  "domaine": "fashion retail",
+  "complexite": "aggregation"
+ },
+ {
+  "id": "1885",
+  "question": "Which community development initiatives had the lowest cost in Nepal between 2019 and 2021?",
+  "schema": "CREATE TABLE community_development_nepal (id INT, country VARCHAR(255), initiative VARCHAR(255), cost FLOAT, year INT);",
+  "sql": "SELECT initiative, MIN(cost) as min_cost FROM community_development_nepal WHERE country = 'Nepal' AND year BETWEEN 2019 AND 2021 GROUP BY initiative;",
+  "explication": "This query identifies the community development initiatives with the lowest cost in Nepal between 2019 and 2021 by grouping initiatives by country and year, calculating the minimum cost for each initiative, and returning the 'initiative' and 'min_cost' columns. The query does not include an ORDER BY clause, so the results will not be sorted.",
+  "domaine": "rural development",
+  "complexite": "aggregation"
+ },
+ {
+  "id": "3160",
+  "question": "Show the number of heritage sites in each country, ordered by the number of heritage sites in descending order.",
+  "schema": "CREATE TABLE heritage_sites (site_id INT, site_name TEXT, country TEXT, year_listed INT);",
+  "sql": "SELECT country, COUNT(*) as num_heritage_sites FROM heritage_sites GROUP BY country ORDER BY num_heritage_sites DESC;",
+  "explication": "The SQL query calculates the number of heritage sites in each country. The query uses the COUNT() function to count the number of heritage sites in each country. The GROUP BY clause groups the results by country, and the ORDER BY clause orders the results in descending order based on the number of heritage sites.",
+  "domaine": "cultural preservation",
+  "complexite": "aggregation"
+ },
+ {
+  "id": "3263",
+  "question": "List all vessels in the 'cargo' table that have an average speed greater than 25 knots",
+  "schema": "CREATE TABLE IF NOT EXISTS cargo (id INT PRIMARY KEY, vessel_name VARCHAR(255), average_speed DECIMAL(5,2));",
+  "sql": "SELECT vessel_name FROM cargo WHERE average_speed > 25;",
+  "explication": "This query lists all vessel names in the 'cargo' table that have an average speed greater than 25 knots.",
+  "domaine": "maritime",
+  "complexite": "basic SQL"
+ },
+ {
+  "id": "3614",
+  "question": "Compare the landfill capacity of 'Ontario' and 'Quebec'",
+  "schema": "CREATE TABLE landfill_capacity (id INT, region VARCHAR(20), capacity INT);",
+  "sql": "SELECT region, capacity FROM landfill_capacity WHERE region IN ('Ontario', 'Quebec');",
+  "explication": "This SQL query compares the landfill capacity of 'Ontario' and 'Quebec' by selecting the 'region' and 'capacity' columns from the 'landfill_capacity' table where the 'region' is either 'Ontario' or 'Quebec'.",
+  "domaine": "waste management",
+  "complexite": "basic SQL"
+ },
+ {
+  "id": "1527",
+  "question": "What is the average number of artworks donated by artists per year, for artists who have donated artworks for at least 5 years?",
+  "schema": "CREATE TABLE Artists (ArtistID int, ArtistName varchar(50), FirstDonationYear int, NumberOfArtworks int);",
+  "sql": "SELECT AVG(NumberOfArtworks) FROM Artists WHERE FirstDonationYear <= YEAR(CURRENT_DATE) - 5 AND NumberOfArtworks > 0;",
+  "explication": "This query calculates the average number of artworks donated by artists per year, for artists who have donated artworks for at least 5 years. It uses the YEAR function to get the current year, and subtracts 5 to get the cutoff year for artists to be considered. The WHERE clause filters out artists who have not donated any artworks or have donated for less than 5 years.",
+  "domaine": "arts operations and management",
+  "complexite": "basic SQL"
+ },
+ {
+  "id": "3578",
+  "question": "What is the maximum number of whales seen in a single sighting?",
+  "schema": "CREATE TABLE WhaleSightings (id INT, sighting_id INT, number_of_whales INT);",
+  "sql": "SELECT sighting_id, MAX(number_of_whales) FROM WhaleSightings;",
+  "explication": "This query finds the sighting_id with the maximum number of whales seen in a single sighting from the WhaleSightings table.",
+  "domaine": "arctic research",
+  "complexite": "basic SQL"
+ },
+ {
+  "id": "783",
+  "question": "Find the total number of policies issued by 'Department A' and 'Department B'?",
+  "schema": "CREATE TABLE policies (id INT, policy_number TEXT, department TEXT);",
+  "sql": "SELECT COUNT(*) FROM policies WHERE department IN ('Department A', 'Department B');",
+  "explication": "The SQL query calculates the total number of policies issued by 'Department A' and 'Department B' by using the COUNT(*) function on all records. It filters the records based on the 'department' column with the IN operator.",
+  "domaine": "insurance",
+  "complexite": "basic SQL"
+ },
+ {
+  "id": "831",
+  "question": "Create a view for health equity metrics",
+  "schema": "CREATE TABLE health_equity (id INT PRIMARY KEY, state VARCHAR(2), year INT, disparity_rate FLOAT);",
+  "sql": "CREATE OR REPLACE VIEW health_equity_view AS SELECT * FROM health_equity;",
+  "explication": "A view 'health_equity_view' is created based on the 'health_equity' table using the 'CREATE OR REPLACE VIEW view_name AS SELECT * FROM table_name' pattern.",
+  "domaine": "healthcare",
+  "complexite": "basic SQL"
+ },
+ {
+  "id": "4744",
+  "question": "Update the max_depth of the Arctic Ocean's Molloy Deep in the ocean_floors table to -5650.",
+  "schema": "CREATE TABLE ocean_floors (ocean VARCHAR(255), deepest_point VARCHAR(255), max_depth INT);",
+  "sql": "UPDATE ocean_floors SET max_depth = -5650 WHERE ocean = 'Arctic' AND deepest_point = 'Molloy Deep';",
+  "explication": "This query updates the max_depth of the Arctic Ocean's Molloy Deep in the 'ocean_floors' table to -5650.",
+  "domaine": "oceans",
+  "complexite": "basic SQL"
+ },
+ {
+  "id": "4141",
+  "question": "What is the total salary expense for the company?",
+  "schema": "CREATE TABLE Employees (EmployeeID INT, Department VARCHAR(20), Salary FLOAT);",
+  "sql": "SELECT SUM(Salary) FROM Employees;",
+  "explication": "The SQL query calculates the total salary expense for the company by using the SUM function on the Salary column.",
+  "domaine": "human resources",
+  "complexite": "basic SQL"
+ },
+ {
+  "id": "5050",
+  "question": "How many jazz albums were sold in the US in Q4 of 2019?",
+  "schema": "CREATE TABLE albums (album_id INT, genre VARCHAR(10), country VARCHAR(10), release_quarter INT, sales INT);",
+  "sql": "SELECT COUNT(*) FROM albums WHERE genre = 'jazz' AND country = 'US' AND release_quarter = 4;",
+  "explication": "This SQL query counts the number of jazz albums sold in the US in Q4 of 2019 by selecting all rows with genre 'jazz', country 'US', and release_quarter 4 and then using the COUNT function to count the number of rows.",
+  "domaine": "music",
+  "complexite": "basic SQL"
+ },
+ {
+  "id": "5617",
+  "question": "Select the average age of policyholders",
+  "schema": "CREATE TABLE Policyholders (PolicyholderID INT, Age INT, Gender VARCHAR(10));",
+  "sql": "SELECT AVG(Age) FROM Policyholders;",
+  "explication": "This query calculates the average age of policyholders by summing up the 'Age' column values and dividing by the count of rows in 'Policyholders' table.",
+  "domaine": "insurance",
+  "complexite": "basic SQL"
+ },
+ {
+  "id": "5322",
+  "question": "Insert a new defense project timeline with Thailand, 'Type 16 MCV', '2022-04-01', '2024-04-01'.",
+  "schema": "CREATE TABLE DefenseProjectTimelines (id INT PRIMARY KEY, project_name VARCHAR(50), negotiation_start_date DATE, negotiation_end_date DATE, country VARCHAR(50));",
+  "sql": "INSERT INTO DefenseProjectTimelines (project_name, negotiation_start_date, negotiation_end_date, country) VALUES ('Type 16 MCV', '2022-04-01', '2024-04-01', 'Thailand');",
+  "explication": "The SQL query inserts a new defense project timeline with Thailand, 'Type 16 MCV', '2022-04-01', '2024-04-01' by inserting a new row into DefenseProjectTimelines with the specified values.",
+  "domaine": "defense contractors",
+  "complexite": "basic SQL"
+ },
+ {
+  "id": "4818",
+  "question": "Insert a new record into the \"attractions\" table with id 202, name \"Aboriginal Cultural Centre\", city \"Sydney\", country \"Australia\", and type \"Cultural\"",
+  "schema": "CREATE TABLE attractions (id INT, name VARCHAR(50), city VARCHAR(50), country VARCHAR(50), type VARCHAR(50));",
+  "sql": "INSERT INTO attractions VALUES (202, 'Aboriginal Cultural Centre', 'Sydney', 'Australia', 'Cultural');",
+  "explication": "This query inserts a new record into the \"attractions\" table with the specified values.",
+  "domaine": "hospitality",
+  "complexite": "basic SQL"
+ },
+ {
+  "id": "5792",
+  "question": "How many cases were handled by attorneys in the 'Los Angeles' office?",
+  "schema": "CREATE TABLE offices (office_id INT, office_name VARCHAR(20), city VARCHAR(20), state VARCHAR(20));\nCREATE TABLE attorneys (attorney_id INT, office_id INT);\nCREATE TABLE cases (case_id INT, attorney_id INT);",
+  "sql": "SELECT COUNT(*) FROM cases JOIN attorneys ON cases.attorney_id = attorneys.attorney_id JOIN offices ON attorneys.office_id = offices.office_id WHERE offices.city = 'Los Angeles';",
+  "explication": "This query joins the 'cases', 'attorneys', and 'offices' tables on their respective IDs and filters for cases in the 'Los Angeles' office. The COUNT(*) function returns the total number of cases.",
+  "domaine": "legal services",
+  "complexite": "multiple_joins"
+ },
+ {
+  "id": "3008",
+  "question": "Who are the users who used electric vehicles and their trip details?",
+  "schema": "CREATE TABLE users (id INT, name VARCHAR(50), age INT, gender VARCHAR(10), city VARCHAR(50));\nCREATE TABLE vehicles (id INT, vehicle_type VARCHAR(20), is_electric BOOLEAN);\nCREATE TABLE trips (id INT, user_id INT, vehicle_id INT, trip_distance FLOAT, trip_duration INT, departure_time TIMESTAMP, arrival_time TIMESTAMP);",
+  "sql": "SELECT u.name, v.vehicle_type, t.trip_distance, t.trip_duration FROM users u JOIN trips t ON u.id = t.user_id JOIN vehicles v ON t.vehicle_id = v.id WHERE v.is_electric = true;",
+  "explication": "This SQL query retrieves the name, vehicle type, trip distance, and trip duration for each trip taken using an electric vehicle. It uses the JOIN clause to combine the records from the users, trips, and vehicles tables based on the user_id and vehicle_id columns. The query then uses the WHERE clause to filter the records where the is_electric column in the vehicles table is true.",
+  "domaine": "transportation",
+  "complexite": "multiple_joins"
+ },
+ {
+  "id": "1515",
+  "question": "What is the average age of clients who lost cases in the 'personal injury' category?",
+  "schema": "CREATE TABLE Cases (CaseID int, ClientID int, Category varchar(50));\nCREATE TABLE Clients (ClientID int, Age int, Gender varchar(10));\nCREATE TABLE CaseOutcomes (CaseID int, Outcome varchar(50));",
+  "sql": "SELECT AVG(C.Age) as AvgAge FROM Clients C INNER JOIN Cases CA ON C.ClientID = CA.ClientID INNER JOIN CaseOutcomes CO ON CA.CaseID = CO.CaseID WHERE CA.Category = 'Personal Injury' AND CO.Outcome = 'Lost';",
+  "explication": "This query finds the average age of clients who lost personal injury cases. It joins the Clients, Cases, and CaseOutcomes tables on ClientID and CaseID respectively, filters for personal injury cases with a 'Lost' outcome, and then calculates the average age.",
+  "domaine": "legal services",
+  "complexite": "multiple_joins"
+ },
+ {
+  "id": "4706",
+  "question": "Who are the top 3 customers by total spend on makeup products from Italy and Spain?",
+  "schema": "CREATE TABLE customers (customer_id INT, customer_name TEXT, country TEXT);\nCREATE TABLE sales (sale_id INT, customer_id INT, product_id INT, sale_quantity INT, sale_country TEXT);\nCREATE TABLE products (product_id INT, product_name TEXT, category TEXT);",
+  "sql": "SELECT c.customer_name, SUM(s.sale_quantity) as total_spent_on_makeup FROM sales s JOIN customers c ON s.customer_id = c.customer_id JOIN products p ON s.product_id = p.product_id WHERE c.country IN ('IT', 'ES') AND p.category = 'makeup' GROUP BY c.customer_name ORDER BY total_spent_on_makeup DESC LIMIT 3;",
+  "explication": "This query joins the sales, customers, and products tables. It then filters for sales made in Italy and Spain, and makeup products. The query calculates the total spent on these products for each customer and orders the results in descending order. The top 3 customers are then returned.",
+  "domaine": "beauty industry",
+  "complexite": "multiple_joins"
+ },
+ {
+  "id": "1970",
+  "question": "List all players who have played a specific VR game, 'CyberSphere', and their ages.",
+  "schema": "CREATE TABLE Players (PlayerID INT, Age INT, Gender VARCHAR(10), Country VARCHAR(50));\nCREATE TABLE VRPlayers (PlayerID INT, VRGameID INT);\nCREATE TABLE VRGames (VRGameID INT, Title VARCHAR(50));",
+  "sql": "SELECT Players.Age, Players.PlayerID FROM Players INNER JOIN VRPlayers ON Players.PlayerID = VRPlayers.PlayerID INNER JOIN VRGames ON VRPlayers.VRGameID = VRGames.VRGameID WHERE VRGames.Title = 'CyberSphere';",
+  "explication": "Join the Players, VRPlayers, and VRGames tables on PlayerID and VRGameID, then filter for the specific VR game 'CyberSphere' and list the ages and PlayerIDs of players who have played this game.",
+  "domaine": "gaming technology",
+  "complexite": "multiple_joins"
+ },
+ {
+  "id": "812",
+  "question": "What is the average salary of 'engineer' workers in each factory?",
+  "schema": "CREATE TABLE factories (factory_id INT, factory_name VARCHAR(20));\nCREATE TABLE roles (role_id INT, role_name VARCHAR(20));\nCREATE TABLE workers (worker_id INT, factory_id INT, role_id INT, salary DECIMAL(5,2));",
+  "sql": "SELECT f.factory_name, AVG(salary) FROM workers w INNER JOIN factories f ON w.factory_id = f.factory_id INNER JOIN roles r ON w.role_id = r.role_id WHERE r.role_name = 'engineer' GROUP BY f.factory_name;",
+  "explication": "We join the 'workers', 'factories', and 'roles' tables on their respective ID columns. Then, we filter for rows where the role is 'engineer', group by factory name, and calculate the average salary for each factory.",
+  "domaine": "manufacturing",
+  "complexite": "multiple_joins"
+ },
+ {
+  "id": "2261",
+  "question": "What is the total number of animals that have been released into 'protected' habitats, and the average weight of those animals?",
+  "schema": "CREATE TABLE habitats (habitat_id INT, habitat_name VARCHAR(50), habitat_status VARCHAR(50));\nCREATE TABLE animal_habitats (animal_id INT, habitat_id INT, animal_weight FLOAT);\nCREATE TABLE animals (animal_id INT, animal_name VARCHAR(50));",
+  "sql": "SELECT COUNT(*), AVG(animal_habitats.animal_weight) FROM animal_habitats INNER JOIN animals ON animal_habitats.animal_id = animals.animal_id INNER JOIN habitats ON animal_habitats.habitat_id = habitats.habitat_id WHERE habitats.habitat_status = 'protected';",
+  "explication": "This query counts the total number of animals that have been released into protected habitats and calculates the average weight of those animals by joining the 'animal_habitats', 'animals', and 'habitats' tables, and then filtering for habitats with the status 'protected'. It then takes the average of the 'animal_weight' column.",
+  "domaine": "wildlife conservation",
+  "complexite": "multiple_joins"
+ },
+ {
+  "id": "3056",
+  "question": "Identify all suppliers who provide non-GMO ingredients to restaurants with Michelin stars.",
+  "schema": "CREATE TABLE Suppliers (id INT, name VARCHAR(50), isNonGMO BOOLEAN);\nCREATE TABLE Restaurants (id INT, name VARCHAR(50), numStars INT);\nCREATE TABLE Ingredients (supplierId INT, restaurantId INT, isNonGMO BOOLEAN);",
+  "sql": "SELECT Suppliers.name FROM Suppliers INNER JOIN Ingredients ON Suppliers.id = Ingredients.supplierId INNER JOIN Restaurants ON Ingredients.restaurantId = Restaurants.id WHERE Restaurants.numStars > 2 AND Ingredients.isNonGMO = TRUE;",
+  "explication": "This query identifies all suppliers who provide non-GMO ingredients to restaurants with Michelin stars by joining the Suppliers, Ingredients, and Restaurants tables on the appropriate fields and filtering for non-GMO ingredients and restaurants with more than 2 Michelin stars.",
+  "domaine": "food industry",
+  "complexite": "multiple_joins"
+ },
+ {
+  "id": "5211",
+  "question": "What is the average transaction value in the last week, split by product category and customer demographics?",
+  "schema": "CREATE TABLE transactions (transaction_id INT, customer_id INT, product_id INT, category_id INT, transaction_date DATE, amount DECIMAL(10,2));\nCREATE TABLE customers (customer_id INT, age INT, gender VARCHAR(10), location VARCHAR(255));\nCREATE TABLE products (product_id INT, name VARCHAR(255), category_id INT);",
+  "sql": "SELECT c.age, c.gender, p.category_id, AVG(t.amount) as avg_transaction_value FROM transactions t INNER JOIN customers c ON t.customer_id = c.customer_id INNER JOIN products p ON t.product_id = p.product_id WHERE t.transaction_date >= DATE_SUB(CURRENT_DATE, INTERVAL 1 WEEK) GROUP BY c.age, c.gender, p.category_id;",
+  "explication": "This query starts by selecting age, gender, category ID, and the average transaction amount. It then joins transactions, customers, and products tables. The WHERE clause filters transactions within the last week. The GROUP BY clause groups the result by customer age, gender, and product category.",
+  "domaine": "financial services",
+  "complexite": "multiple_joins"
+ },
+ {
+  "id": "2403",
+  "question": "Who is the most frequent customer ordering vegetarian items?",
+  "schema": "CREATE TABLE customers (customer_id INT, customer_name VARCHAR(50));\nCREATE TABLE orders (order_id INT, customer_id INT, menu_id INT, order_date DATE);\nCREATE TABLE menu (menu_id INT, item_name VARCHAR(50), is_vegetarian BOOLEAN, price DECIMAL(5,2));",
+  "sql": "SELECT customers.customer_name, COUNT(orders.order_id) as order_count FROM customers INNER JOIN orders ON customers.customer_id = orders.customer_id INNER JOIN menu ON orders.menu_id = menu.menu_id WHERE menu.is_vegetarian = true GROUP BY customers.customer_name ORDER BY order_count DESC LIMIT 1;",
+  "explication": "This query retrieves the most frequent customer ordering vegetarian items. It joins the customers, orders, and menu tables, filters for vegetarian items, groups the results by customer_name, and orders by the count of order_id in descending order, then returns the first record.",
+  "domaine": "food services",
+  "complexite": "multiple_joins"
+ },
+ {
+  "id": "4440",
+  "question": "What is the average session length for each game genre in the last month, sorted by average session length.",
+  "schema": "CREATE TABLE game_sessions(id INT, user_id INT, game_name VARCHAR(50), start_time DATETIME, end_time DATETIME);\nCREATE TABLE games(id INT, name VARCHAR(50), genre VARCHAR(50));",
+  "sql": "SELECT genres.genre, AVG(TIMESTAMPDIFF(SECOND, start_time, end_time)) as avg_session_length FROM game_sessions JOIN games ON game_sessions.game_name = games.name JOIN (SELECT DISTINCT game_name, genre FROM game_sessions JOIN games ON game_sessions.game_name = games.name) genres ON games.name = genres.game_name WHERE start_time >= DATE_SUB(CURRENT_DATE, INTERVAL 1 MONTH) GROUP BY genres.genre ORDER BY avg_session_length DESC;",
+  "explication": "The query first joins the game_sessions table with the games table and a subquery that gets the genre for each game. It then calculates the average session length for each game genre by subtracting the start time from the end time and grouping by genre. Finally, it filters for sessions that started in the last month and sorts the data by average session length in descending order.",
+  "domaine": "gaming industry",
+  "complexite": "multiple_joins"
+ },
+ {
+  "id": "5302",
+  "question": "Find the supplier with the lowest average delivery time for orders in the last month.",
+  "schema": "CREATE TABLE Suppliers (SupplierID int, SupplierName varchar(50));\nCREATE TABLE Products (ProductID int, ProductName varchar(50), SupplierID int);\nCREATE TABLE Orders (OrderID int, ProductID int, OrderDate date, DeliveryTime int);",
+  "sql": "SELECT SupplierName, AVG(DeliveryTime) as AvgDeliveryTime FROM Orders o JOIN Products p ON o.ProductID = p.ProductID JOIN Suppliers sp ON p.SupplierID = sp.SupplierID WHERE OrderDate >= DATEADD(month, -1, GETDATE()) GROUP BY SupplierName ORDER BY AvgDeliveryTime ASC;",
+  "explication": "This query calculates the average delivery time for orders from each supplier in the last month and finds the supplier with the lowest average delivery time. It starts by joining the Orders, Products, and Suppliers tables based on the ProductID and SupplierID columns. The WHERE clause filters the data to only orders in the last month. The query then groups the results by SupplierName and calculates the average delivery time using the AVG function. Finally, it orders the results by the average delivery time in ascending order to find the supplier with the lowest average delivery time.",
+  "domaine": "food industry",
+  "complexite": "multiple_joins"
+ },
+ {
+  "id": "4669",
+  "question": "Identify the number of IoT devices in each country and the total number of devices.",
+  "schema": "CREATE TABLE device_country (device_id INT, country TEXT);\nCREATE TABLE device_info (device_id INT, device_type TEXT);",
+  "sql": "SELECT country, COUNT(*) AS device_count FROM device_country GROUP BY country UNION SELECT 'Total' AS country, COUNT(*) FROM device_country;",
+  "explication": "This SQL query calculates the number of IoT devices in each country (USA, Canada, Mexico, Brazil) and the total number of devices by using two SELECT statements connected by UNION. The first SELECT statement calculates the number of devices for each country and the second SELECT statement calculates the total number of devices.",
+  "domaine": "precision agriculture",
+  "complexite": "set operations"
+ },
+ {
+  "id": "3925",
+  "question": "What is the total number of students and staff with accommodations in the \"disability_services\" schema, excluding the \"accessibility_parking\" type?",
+  "schema": "CREATE SCHEMA disability_services;\nCREATE TABLE staff (id INT, name VARCHAR(50), accommodation VARCHAR(50));\nCREATE TABLE students (id INT, name VARCHAR(50), accommodation VARCHAR(50));",
+  "sql": "SELECT COUNT(*) FROM disability_services.staff WHERE accommodation != 'accessibility_parking' UNION SELECT COUNT(*) FROM disability_services.students WHERE accommodation != 'accessibility_parking';",
+  "explication": "This query counts the number of students and staff with accommodations in the \"disability_services\" schema, excluding the \"accessibility_parking\" type, and then combines those results.",
+  "domaine": "disability services",
+  "complexite": "set operations"
+ },
+ {
+  "id": "5499",
+  "question": "How many legal aid clinics and community mediation centers are there in total, and what is the sum of cases handled by each type of center, for centers located in the state of California?",
+  "schema": "CREATE TABLE LegalAidClinics (ClinicName text, State text, NumCases int);\nCREATE TABLE CommunityMediationCenters (CenterName text, State text, NumCases int);",
+  "sql": "SELECT State, 'Legal Aid Clinics' AS CenterType, COUNT(*) AS NumCenters, SUM(NumCases) AS TotalCases FROM LegalAidClinics WHERE State = 'CA' UNION ALL SELECT State, 'Community Mediation Centers', COUNT(*), SUM(NumCases) FROM CommunityMediationCenters WHERE State = 'CA';",
+  "explication": "The SQL query uses the UNION ALL operator to combine the results of two separate SELECT statements, each of which calculates the count of centers and sum of NumCases for a different table (LegalAidClinics and CommunityMediationCenters), but only for centers located in the state of California. The first SELECT statement sets the CenterType to \"Legal Aid Clinics\" for all rows in the LegalAidClinics table, and similarly for the second SELECT statement.",
+  "domaine": "justice",
+  "complexite": "set operations"
+ },
+ {
+  "id": "636",
+  "question": "Insert new data into the 'cosmetic_ingredients' table for a vegan eyeshadow product by brand 'Ara' with ingredients 'Mica', 'Iron Oxide', 'Titanium Dioxide' and 'Zinc Oxide'.",
+  "schema": "CREATE TABLE cosmetic_ingredients (ingredient_id INT, product_name TEXT, brand_name TEXT, ingredient_type TEXT);",
+  "sql": "INSERT INTO cosmetic_ingredients (ingredient_id, product_name, brand_name, ingredient_type) VALUES (NULL, 'Vegan Eyeshadow', 'Ara', 'Ingredient'); INSERT INTO cosmetic_ingredients (ingredient_id, product_name, brand_name, ingredient_type, ingredient_name) SELECT ingredient_id, 'Vegan Eyeshadow', 'Ara', 'Ingredient', 'Mica' FROM cosmetic_ingredients WHERE ingredient_name = 'Mica' UNION ALL SELECT NULL, 'Vegan Eyeshadow', 'Ara', 'Ingredient', 'Iron Oxide' UNION ALL SELECT NULL, 'Vegan Eyeshadow', 'Ara', 'Ingredient', 'Titanium Dioxide' UNION ALL SELECT NULL, 'Vegan Eyeshadow', 'Ara', 'Ingredient', 'Zinc Oxide';",
+  "explication": "This query first inserts a new record with the required product and brand details. Then, it inserts the specified ingredients using UNION ALL to combine multiple INSERT statements. It first checks if 'Mica' exists in the table to reuse its ingredient_id and avoid duplicates.",
+  "domaine": "beauty industry",
+  "complexite": "set operations"
+ },
+ {
+  "id": "2399",
+  "question": "What is the average duration of criminal trials for Indigenous defendants compared to non-Indigenous defendants in Canada and New Zealand?",
+  "schema": "CREATE TABLE canada_criminal_trials (id INT, defendant_type VARCHAR(255), days_to_completion INT);\nCREATE TABLE nz_criminal_trials (id INT, defendant_type VARCHAR(255), days_to_completion INT);",
+  "sql": "SELECT AVG(days_to_completion) AS avg_duration FROM canada_criminal_trials WHERE defendant_type = 'Indigenous' UNION ALL SELECT AVG(days_to_completion) AS avg_duration FROM canada_criminal_trials WHERE defendant_type = 'Non-Indigenous' UNION ALL SELECT AVG(days_to_completion) AS avg_duration FROM nz_criminal_trials WHERE defendant_type = 'Indigenous' UNION ALL SELECT AVG(days_to_completion) AS avg_duration FROM nz_criminal_trials WHERE defendant_type = 'Non-Indigenous';",
+  "explication": "This SQL query calculates the average duration of criminal trials for Indigenous defendants compared to non-Indigenous defendants in Canada and New Zealand by averaging the days_to_completion column, grouped by defendant type and country. It then uses the UNION operator to combine the results, resulting in a single dataset with the average duration for both defendant types in both countries.",
+  "domaine": "justice",
+  "complexite": "set operations"
+ },
+ {
+  "id": "3164",
+  "question": "What is the average age of patients who received therapy in 'clinic_a' and 'clinic_b'?",
+  "schema": "CREATE TABLE clinic_a (patient_id INT, age INT, therapy_received BOOLEAN);\nCREATE TABLE clinic_b (patient_id INT, age INT, therapy_received BOOLEAN);",
+  "sql": "SELECT AVG(age) FROM (SELECT age FROM clinic_a WHERE therapy_received = true UNION ALL SELECT age FROM clinic_b WHERE therapy_received = true) AS combined_clinics;",
+  "explication": "Calculate the average age of patients who received therapy from both clinics A and B. First, create two tables, clinic_a and clinic_b, each with three columns: patient_id, age, and therapy_received. Insert the provided records into each table. Then, compute the average age of patients who received therapy by selecting their ages from both clinics using the UNION ALL operator, and finally calculating the average using the AVG function.",
+  "domaine": "mental health",
+  "complexite": "set operations"
+ },
+ {
+  "id": "1957",
+  "question": "What is the average temperature recorded for the 'polar_bear' species in the 'Arctic_Animals' table compared to the 'penguin' species in the 'Antarctic_Animals' table?",
+  "schema": "CREATE TABLE Arctic_Animals (species TEXT, avg_temp FLOAT);\nCREATE TABLE Antarctic_Animals (species TEXT, avg_temp FLOAT);",
+  "sql": "SELECT AVG(Arctic_Animals.avg_temp) FROM Arctic_Animals WHERE Arctic_Animals.species = 'polar_bear' INTERSECT SELECT AVG(Antarctic_Animals.avg_temp) FROM Antarctic_Animals WHERE Antarctic_Animals.species = 'penguin'",
+  "explication": "The SQL query calculates the average temperature for the 'polar_bear' species in the 'Arctic_Animals' table and the average temperature for the 'penguin' species in the 'Antarctic_Animals' table, and then uses the INTERSECT set operation to find the common average temperature between the two species.",
+  "domaine": "arctic research",
+  "complexite": "set operations"
+ },
+ {
+  "id": "3299",
+  "question": "How many schools and hospitals are there in Colombia and which ones need repairs?",
+  "schema": "CREATE TABLE schools (id INT, country VARCHAR(20), name VARCHAR(50), needs_repair BOOLEAN);\nCREATE TABLE hospitals (id INT, country VARCHAR(20), name VARCHAR(50), needs_repair BOOLEAN);",
+  "sql": "SELECT 'Schools' as facility_type, COUNT(*) as total, SUM(needs_repair) as repairs_needed FROM schools WHERE country = 'Colombia' UNION ALL SELECT 'Hospitals' as facility_type, COUNT(*) as total, SUM(needs_repair) as repairs_needed FROM hospitals WHERE country = 'Colombia';",
+  "explication": "This SQL query uses UNION ALL to combine the count of schools and hospitals in Colombia and the number of facilities that need repairs. The query first calculates the count and sum of the needs_repair column for schools and then does the same for hospitals.",
+  "domaine": "humanitarian aid",
+  "complexite": "set operations"
+ },
+ {
+  "id": "251",
+  "question": "Compare the number of economic diversification projects in two regions, one in Europe and one in Oceania, by showing the project type and the number of projects in each region.",
+  "schema": "CREATE TABLE economic_diversification (region VARCHAR(50), project_type VARCHAR(50), project_start_date DATE);",
+  "sql": "SELECT 'Europe' as region, project_type, COUNT(*) as project_count FROM economic_diversification WHERE region = 'Europe' UNION ALL SELECT 'Oceania' as region, project_type, COUNT(*) as project_count FROM economic_diversification WHERE region = 'Oceania';",
+  "explication": "This SQL query uses the UNION operator to combine the results of two separate queries, each of which counts the number of economic diversification projects in a specific region. The results are presented in a single table with columns for region, project type, and project count.",
+  "domaine": "rural development",
+  "complexite": "set operations"
+ },
+ {
+  "id": "2972",
+  "question": "How many indigenous communities are in the Arctic Research Station 13 and 14?",
+  "schema": "CREATE TABLE Arctic_Research_Station_13 (id INT, community TEXT);\nCREATE TABLE Arctic_Research_Station_14 (id INT, community TEXT);",
+  "sql": "SELECT COUNT(DISTINCT community) FROM Arctic_Research_Station_13; SELECT COUNT(DISTINCT community) FROM Arctic_Research_Station_14; SELECT COUNT(DISTINCT community) FROM (SELECT * FROM Arctic_Research_Station_13 UNION ALL SELECT * FROM Arctic_Research_Station_14) AS Arctic_Communities;",
+  "explication": "This query calculates the number of distinct indigenous communities from two different stations (13 and 14) by using the COUNT and DISTINCT functions on the community column for both tables. It then combines the results from both tables using the UNION ALL operator and calculates the total number of distinct communities.",
+  "domaine": "arctic research",
+  "complexite": "set operations"
+ },
+ {
+  "id": "907",
+  "question": "What is the total quantity of items with type 'E' or type 'F' in warehouse O and warehouse P?",
+  "schema": "CREATE TABLE warehouse_o(item_id INT, item_type VARCHAR(10), quantity INT);\nCREATE TABLE warehouse_p(item_id INT, item_type VARCHAR(10), quantity INT);",
+  "sql": "SELECT quantity FROM warehouse_o WHERE item_type IN ('E', 'F') UNION ALL SELECT quantity FROM warehouse_p WHERE item_type IN ('E', 'F');",
+  "explication": "The SQL query first selects all quantity of items with type 'E' or type 'F' from warehouse O and then combines it with all quantity of items with type 'E' or type 'F' from warehouse P using UNION ALL.",
+  "domaine": "logistics",
+  "complexite": "set operations"
+ },
+ {
+  "id": "459",
+  "question": "What is the total installed capacity of hydroelectric power plants in Brazil and Canada?",
+  "schema": "CREATE TABLE hydroelectric_power (country TEXT, capacity INTEGER);",
+  "sql": "(SELECT capacity FROM hydroelectric_power WHERE country = 'Brazil') UNION (SELECT capacity FROM hydroelectric_power WHERE country = 'Canada');",
+  "explication": "This query creates a table named hydroelectric_power with the country and installed capacity of hydroelectric power plants. Then, it uses a UNION operation to combine the capacities of hydroelectric power plants in Brazil and Canada, giving the total installed capacity of hydroelectric power plants in these two countries.",
+  "domaine": "energy",
+  "complexite": "set operations"
+ },
+ {
+  "id": "335",
+  "question": "List the policy numbers, claim amounts, and claim dates for policies that have more than two claims and the total claim amount exceeds $5000",
+  "schema": "CREATE TABLE policies (policy_number INT);\nCREATE TABLE claims (claim_id INT, policy_number INT, claim_amount DECIMAL(10,2), claim_date DATE);",
+  "sql": "SELECT p.policy_number, c.claim_amount, c.claim_date FROM policies p INNER JOIN claims c ON p.policy_number = c.policy_number GROUP BY p.policy_number, c.claim_amount, c.claim_date HAVING COUNT(c.claim_id) > 2 AND SUM(c.claim_amount) > 5000;",
+  "explication": "The query starts by selecting the required columns from the policies and claims tables and performs an inner join using the policy_number. The GROUP BY clause groups the records by policy_number, claim_amount, and claim_date. The HAVING clause filters the records with more than two claims and the total claim amount exceeding $5000. The COUNT function calculates the number of claims for each policy, and the SUM function calculates the total claim amount for each policy.",
+  "domaine": "insurance",
+  "complexite": "single join"
+ },
+ {
+  "id": "2513",
+  "question": "What is the total number of concert ticket sales for artists who released their first album between 2015 and 2017?",
+  "schema": "CREATE TABLE ConcertTicketSales (id INT, year INT, artist_id INT);\nCREATE TABLE ArtistAlbums (id INT, artist_id INT, year INT);",
+  "sql": "SELECT COUNT(DISTINCT cts.artist_id) FROM ConcertTicketSales cts JOIN ArtistAlbums a ON cts.artist_id = a.artist_id WHERE a.year BETWEEN 2015 AND 2017;",
+  "explication": "The query performs a join between ConcertTicketSales and ArtistAlbums tables, calculates the total number of concert ticket sales for artists who released their first album between 2015 and 2017.",
+  "domaine": "music industry",
+  "complexite": "single join"
+ },
+ {
+  "id": "4223",
+  "question": "List the unique destinations for cargos in the cargo_handling table that are also present in the regulatory_compliance table, and display the count of such destinations.",
+  "schema": "CREATE TABLE cargo_handling(cargo_id INT, cargo_type VARCHAR(50), weight FLOAT, destination VARCHAR(50));\nCREATE TABLE regulatory_compliance(cargo_id INT, cargo_type VARCHAR(50), destination VARCHAR(50));",
+  "sql": "SELECT destination, COUNT(DISTINCT destination) AS dest_count FROM cargo_handling CH JOIN regulatory_compliance RC ON CH.cargo_id = RC.cargo_id GROUP BY destination HAVING COUNT(DISTINCT destination) > 1;",
+  "explication": "This query joins the cargo_handling and regulatory_compliance tables using the cargo_id column, then filters the results to only include destinations that are present in both tables. The GROUP BY clause is used to group the results by destination, and the COUNT function is used to count the number of destinations in each group. The HAVING clause filters the results to only include groups with a count greater than 1, and the COUNT function is used again to count the number of distinct destinations in each group. The SELECT statement then selects the destination column and the calculated count of distinct destinations.",
+  "domaine": "ocean shipping",
+  "complexite": "single join"
+ },
+ {
+  "id": "4887",
+  "question": "What is the maximum number of followers for users who posted content related to \"sustainable living\" in the last month?",
+  "schema": "CREATE TABLE users (id INT, followers INT);\nCREATE TABLE posts (id INT, user_id INT, content VARCHAR(255), post_date DATE);",
+  "sql": "SELECT MAX(users.followers) FROM users JOIN posts ON users.id = posts.user_id WHERE posts.content ILIKE '%sustainable living%' AND posts.post_date >= NOW() - INTERVAL '1 month';",
+  "explication": "This query calculates the maximum number of followers for users who posted content related to \"sustainable living\" in the last month. It does this by joining the users and posts tables on the user_id column, filtering for posts made in the last month and with content related to \"sustainable living\", and then returning the maximum number of followers for those users.",
+  "domaine": "social media",
+  "complexite": "single join"
+ },
+ {
+  "id": "5812",
+  "question": "Calculate the percentage of Shariah-compliant investments held by each investor in the top 5 countries with the highest percentage?",
+  "schema": "CREATE TABLE investors (investor_id INT, investor_name TEXT, country TEXT);\nCREATE TABLE investments (investment_id INT, investor_id INT, investment_type TEXT, investment_value DECIMAL, is_shariah_compliant BOOLEAN);",
+  "sql": "SELECT investor_name, ROUND((SUM(CASE WHEN is_shariah_compliant THEN investment_value ELSE 0 END) / SUM(investment_value)) * 100, 2) AS percentage FROM investments JOIN investors ON investments.investor_id = investors.investor_id GROUP BY investor_name ORDER BY percentage DESC LIMIT 5;",
+  "explication": "The SQL query calculates the percentage of Shariah-compliant investments for each investor by summing the investment_value for each investor where is_shariah_compliant is true, dividing it by the sum of all investment_value for that investor, and then multiplying by 100 to get the percentage. The results are grouped by investor_name and ordered in descending order of percentage. The top 5 results are then displayed.",
+  "domaine": "finance",
+  "complexite": "single join"
+ },
+ {
+  "id": "5592",
+  "question": "Calculate the total biomass of marine species in 'OceanMappingProjectA' and 'OceanMappingProjectB'",
+  "schema": "CREATE TABLE SpeciesBiomass (species VARCHAR(255), biomass FLOAT);\nCREATE TABLE OceanMappingProjects (species VARCHAR(255), project VARCHAR(255));",
+  "sql": "SELECT SUM(biomass) FROM SpeciesBiomass INNER JOIN OceanMappingProjects ON SpeciesBiomass.species = OceanMappingProjects.species WHERE OceanMappingProjects.project IN ('OceanMappingProjectA', 'OceanMappingProjectB');",
+  "explication": "The SQL query performs an INNER JOIN on 'SpeciesBiomass' and 'OceanMappingProjects' tables using the 'species' column. The WHERE clause filters rows with 'OceanMappingProjectA' or 'OceanMappingProjectB' as the project, and the SUM function calculates the total biomass of marine species in the projects.",
+  "domaine": "oceanography",
+  "complexite": "single join"
+ },
+ {
+  "id": "2200",
+  "question": "Which diversity programs are currently being participated in by employees in the HR department?",
+  "schema": "CREATE TABLE Employees (Employee_ID INT, First_Name VARCHAR(20), Last_Name VARCHAR(20), Department VARCHAR(20), Salary DECIMAL(10,2), Date_Hired DATE);\nCREATE TABLE Diversity_Programs (Program_ID INT, Program_Name VARCHAR(50), Participant_ID INT, Date_Started DATE, Date_Ended DATE);",
+  "sql": "SELECT dp.Program_Name FROM Diversity_Programs dp JOIN Employees e ON dp.Participant_ID = e.Employee_ID WHERE e.Department = 'HR' AND dp.Date_Ended IS NULL;",
+  "explication": "This query retrieves the names of diversity programs that are currently being participated in by employees who work in the HR department. The query uses a JOIN to combine the Diversity_Programs and Employees tables based on the participant ID, and then filters the results to only include employees who work in the HR department and are currently participating in a diversity program.",
+  "domaine": "human resources",
+  "complexite": "single join"
+ },
+ {
+  "id": "1989",
+  "question": "What are the names and production dates of garments made from fabrics with a sustainability score over 70, produced after 2021-01-01?",
+  "schema": "CREATE TABLE fabrics (id INT, name VARCHAR(50), type VARCHAR(50), sustainability_score INT);",
+  "sql": "SELECT garments.name, garments.production_date FROM garments JOIN fabrics ON garments.fabric_id = fabrics.id WHERE fabrics.sustainability_score > 70 AND garments.production_date > '2021-01-01';",
+  "explication": "Join the garments and fabrics tables, selecting the names and production dates of garments made from fabrics with a sustainability score over 70 and produced after 2021-01-01.",
+  "domaine": "fashion",
+  "complexite": "single join"
+ },
+ {
+  "id": "778",
+  "question": "What is the maximum property price in wheelchair-accessible neighborhoods in Singapore?",
+  "schema": "CREATE TABLE Singapore_Neighborhoods (Neighborhood_Name TEXT, Wheelchair_Accessibility BOOLEAN);\nCREATE TABLE Singapore_Properties (Neighborhood_Name TEXT, Property_Price INTEGER);",
+  "sql": "SELECT MAX(Singapore_Properties.Property_Price) FROM Singapore_Properties INNER JOIN Singapore_Neighborhoods ON Singapore_Properties.Neighborhood_Name = Singapore_Neighborhoods.Neighborhood_Name WHERE Singapore_Neighborhoods.Wheelchair_Accessibility = true;",
+  "explication": "This query calculates the maximum property price in wheelchair-accessible neighborhoods by joining the Singapore_Properties table with the Singapore_Neighborhoods table on the Neighborhood_Name column. The WHERE clause filters for only wheelchair-accessible neighborhoods, and the MAX function calculates the maximum property price.",
+  "domaine": "real estate",
+  "complexite": "single join"
+ },
+ {
+  "id": "5688",
+  "question": "What is the total amount donated to a specific cause?",
+  "schema": "CREATE TABLE causes (id INT, name TEXT);\nCREATE TABLE donations (id INT, donor_id INT, cause_id INT, donation_amount DECIMAL(10,2));",
+  "sql": "SELECT SUM(donation_amount) FROM donations JOIN causes ON donations.cause_id = causes.id WHERE causes.name = 'Cause A';",
+  "explication": "This query joins the donations table with the causes table on the cause_id field. It then selects the sum of the donation_amount values where the name field from the causes table is 'Cause A'. This returns the total amount donated to a specific cause.",
+  "domaine": "nonprofit",
+  "complexite": "single join"
+ },
+ {
+  "id": "1315",
+  "question": "List all the transactions made by clients living in New York with a transaction amount greater than $1000.",
+  "schema": "CREATE TABLE transactions (id INT, client_id INT, transaction_amount DECIMAL(10,2), transaction_date DATE);\nCREATE TABLE clients (id INT, name VARCHAR(255), state VARCHAR(255));",
+  "sql": "SELECT transactions.id, transactions.client_id, transactions.transaction_amount, transactions.transaction_date FROM transactions INNER JOIN clients ON transactions.client_id = clients.id WHERE clients.state = 'New York' AND transactions.transaction_amount > 1000.00;",
+  "explication": "This SQL query lists all the transactions made by clients living in New York with a transaction amount greater than $1000. It does this by using an INNER JOIN to combine the transactions and clients table, filtering the records for clients living in New York using the WHERE clause and filtering the records for transactions with an amount greater than $1000.00.",
+  "domaine": "financial services",
+  "complexite": "single join"
+ },
+ {
+  "id": "486",
+  "question": "What is the average price of paintings from African artists in our collection?",
+  "schema": "CREATE TABLE Artworks (id INT, title VARCHAR(50), price DECIMAL(10,2), medium VARCHAR(50), artist_nationality VARCHAR(50));\nCREATE TABLE Collections (id INT, name VARCHAR(50), continent VARCHAR(50));",
+  "sql": "SELECT AVG(Artworks.price) FROM Artworks INNER JOIN Collections ON Artworks.artist_nationality = Collections.continent WHERE Artworks.medium = 'Painting' AND Collections.continent = 'Africa';",
+  "explication": "The SQL query joins the 'Artworks' and 'Collections' tables on the continent of the artist's nationality. It then filters for paintings by African artists and calculates the average price of these artworks.",
+  "domaine": "fine arts",
+  "complexite": "single join"
+ },
+ {
+  "id": "4079",
+  "question": "What is the average temperature in degree Celsius recorded by sensors in the 'Field1' during the month of July in 2021 and 2022?",
+  "schema": "CREATE TABLE Field1_Temperature (sensor_id INT, measurement_time TIMESTAMP, temperature DECIMAL(5,2));",
+  "sql": "SELECT AVG(temperature) FROM (SELECT temperature FROM Field1_Temperature WHERE EXTRACT(MONTH FROM measurement_time) = 7 AND EXTRACT(YEAR FROM measurement_time) IN (2021, 2022) GROUP BY sensor_id, EXTRACT(DAY FROM measurement_time)) t",
+  "explication": "First, filter the records based on the specified conditions. Then, group the records by sensor_id and day of measurement. Afterwards, calculate the average temperature over the selected records.",
+  "domaine": "precision agriculture",
+  "complexite": "subqueries"
+ },
+ {
+  "id": "3737",
+  "question": "Display the total timber volume and revenue generated from timber sales for each company in the last 3 years, grouped by company, and sorted by the total timber volume in descending order.",
+  "schema": "CREATE TABLE company (company_id INT, company_name TEXT, PRIMARY KEY (company_id));\nCREATE TABLE sale (sale_id INT, company_id INT, year INT, revenue INT, timber_volume INT, PRIMARY KEY (sale_id), FOREIGN KEY (company_id) REFERENCES company(company_id));",
+  "sql": "SELECT c.company_name, SUM(s.revenue) AS total_revenue, SUM(s.timber_volume) AS total_timber_volume FROM company c INNER JOIN sale s ON c.company_id = s.company_id WHERE s.year BETWEEN (SELECT MAX(year) - 2 FROM sale) AND (SELECT MAX(year) FROM sale) GROUP BY c.company_name ORDER BY total_timber_volume DESC;",
+  "explication": "We join the company and sale tables based on their respective company IDs and group the results by company name. We calculate the total revenue and total timber volume using the SUM function. We filter the results to only include the last 3 years by using the WHERE clause and a subquery. Finally, we sort the results by the total timber volume in descending order.",
+  "domaine": "forestry",
+  "complexite": "subqueries"
+ },
+ {
+  "id": "5359",
+  "question": "List the names of the top 5 most funded startups founded by underrepresented minority founders?",
+  "schema": "CREATE TABLE companies (id INT, name TEXT, founder_race TEXT);\nCREATE TABLE funding_rounds (company_id INT, funding_amount INT);",
+  "sql": "SELECT c.name FROM companies c JOIN (SELECT company_id, SUM(funding_amount) as total_funding FROM funding_rounds fr GROUP BY company_id ORDER BY total_funding DESC LIMIT 5) f ON c.id = f.company_id WHERE c.founder_race IN ('African American', 'Hispanic', 'Native American', 'Pacific Islander');",
+  "explication": "We first calculate the total funding for each company by grouping and summing the funding_amount in the funding_rounds table. Then, we select the top 5 companies with the highest total funding. Lastly, we filter the results to only include startups founded by underrepresented minority founders by checking the founder_race in the companies table.",
+  "domaine": "startups",
+  "complexite": "subqueries"
+ },
+ {
+  "id": "5014",
+  "question": "What was the total revenue generated from adult ticket sales for the Modern Art exhibition?",
+  "schema": "CREATE TABLE exhibitions (name VARCHAR(50), tickets_sold INT, price DECIMAL(5,2));",
+  "sql": "SELECT SUM(price * tickets_sold) FROM exhibitions WHERE name = 'Modern Art' AND tickets_sold = (SELECT SUM(tickets_sold) FROM tickets WHERE age_group = 'Adult');",
+  "explication": "This query calculates the total revenue by summing the product of ticket price and tickets sold for the Modern Art exhibition, but only for tickets sold to adults. The subquery retrieves the total number of adult tickets sold from the tickets table.",
+  "domaine": "museums",
+  "complexite": "subqueries"
+ },
+ {
+  "id": "873",
+  "question": "Identify attorneys who have never handled cases in the 'West' region but have in the 'North' or 'South'.",
+  "schema": "CREATE TABLE attorney_regions(attorney_id INT, region VARCHAR(20));\nCREATE TABLE handled_cases(attorney_id INT, case_id INT);",
+  "sql": "SELECT h.attorney_id FROM attorney_regions h LEFT JOIN handled_cases i ON h.attorney_id = i.attorney_id WHERE h.region IN ('North', 'South') AND h.region != 'West' AND i.attorney_id IS NOT NULL AND h.attorney_id NOT IN (SELECT attorney_id FROM attorney_regions WHERE region = 'West');",
+  "explication": "This query identifies attorneys who have never handled cases in the 'West' region but have in the 'North' or 'South' by selecting the attorney_id column from a left join of attorney_regions and handled_cases tables where region is 'North' or 'South', not equal to 'West', and attorney_id is not null in the handled_cases table and not in the list of attorneys who have handled cases in the 'West' region.",
+  "domaine": "legal services",
+  "complexite": "subqueries"
+ },
+ {
+  "id": "5713",
+  "question": "How many events have more attendees than the average number of attendees for all events?",
+  "schema": "CREATE TABLE Events (event_id INT, event_location VARCHAR(20), event_type VARCHAR(20), num_attendees INT);",
+  "sql": "SELECT COUNT(*) FROM Events WHERE num_attendees > (SELECT AVG(num_attendees) FROM Events);",
+  "explication": "The SQL query calculates the average number of attendees for all events, and then selects the count of events where the number of attendees is greater than the average number of attendees for all events. It returns the number of events that have more attendees than the average number of attendees for all events.",
+  "domaine": "arts and culture",
+  "complexite": "subqueries"
+ },
+ {
+  "id": "521",
+  "question": "How many vessels have not had an inspection in the past year?",
+  "schema": "CREATE TABLE safety_records(id INT, vessel_name VARCHAR(50), inspection_date DATE);\nCREATE TABLE vessels(id INT, name VARCHAR(50), country VARCHAR(50));",
+  "sql": "SELECT COUNT(*) FROM vessels WHERE name NOT IN (SELECT vessel_name FROM safety_records WHERE inspection_date BETWEEN DATE_SUB(NOW(), INTERVAL 1 YEAR) AND NOW());",
+  "explication": "This query retrieves the number of vessels that have not had an inspection in the past year by using a subquery to get vessel names from the safety_records table where inspection_date is within the past year, and filtering the vessels table to only include vessel names not in the subquery.",
+  "domaine": "maritime",
+  "complexite": "subqueries"
+ },
+ {
+  "id": "1802",
+  "question": "What percentage of visitors to jazz events in New Orleans are repeat attendees?",
+  "schema": "CREATE TABLE Visitors (visitor_id INT, event_name TEXT, city TEXT);",
+  "sql": "SELECT COUNT(DISTINCT visitor_id) * 100.0 / (SELECT COUNT(DISTINCT visitor_id) FROM Visitors WHERE city = 'New Orleans' AND event_name LIKE '%Jazz%') FROM Visitors WHERE city = 'New Orleans' AND event_name LIKE '%Jazz%';",
+  "explication": "We first calculate the number of distinct visitors who attended jazz events in New Orleans. Then, we divide this value by the total number of distinct visitors who attended any jazz event in New Orleans. This gives us the percentage of visitors who are repeat attendees.",
+  "domaine": "arts and culture",
+  "complexite": "subqueries"
+ },
+ {
+  "id": "5778",
+  "question": "What is the total revenue generated from merchandise sales for the 'Milwaukee Bucks' in the 'Central' division for the year 2021? Assume the 'merchandise_sales' table has columns 'team_name', 'sale_year', 'revenue'.",
+  "schema": "CREATE TABLE TEAMS (team_name VARCHAR(50), division VARCHAR(50));\nCREATE TABLE merchandise_sales (team_name VARCHAR(50), sale_year INT, revenue DECIMAL(10,2));",
+  "sql": "SELECT SUM(revenue) FROM merchandise_sales WHERE team_name = 'Milwaukee Bucks' AND sale_year = 2021 AND division = (SELECT division FROM TEAMS WHERE team_name = 'Milwaukee Bucks');",
+  "explication": "This query calculates the total revenue generated from merchandise sales for the 'Milwaukee Bucks' in the 'Central' division for the year 2021. It uses a subquery to get the division of the 'Milwaukee Bucks' and then filters the merchandise_sales table based on the team name, sale year and division. Finally, it calculates the sum of the revenue.",
+  "domaine": "sports entertainment",
+  "complexite": "subqueries"
+ },
+ {
+  "id": "3568",
+  "question": "Which workers in the 'fair_labor' table earn more than the worker 'Alice'?",
+  "schema": "CREATE TABLE fair_labor (id INT, worker VARCHAR(20), hourly_wage DECIMAL(4,2));",
+  "sql": "SELECT * FROM fair_labor WHERE hourly_wage > (SELECT hourly_wage FROM fair_labor WHERE worker = 'Alice');",
+  "explication": "The SQL query lists workers in the 'fair_labor' table who earn more than 'Alice'. It uses a subquery to find Alice's hourly wage and then selects workers with hourly wages greater than Alice's.",
+  "domaine": "ethical fashion",
+  "complexite": "subqueries"
+ },
+ {
+  "id": "3665",
+  "question": "Who is the lead researcher for the biotech startup that received the most funding in the last 3 years?",
+  "schema": "CREATE TABLE company (id INT PRIMARY KEY, name VARCHAR(255), industry VARCHAR(255), funding FLOAT, startup_date DATE);\nCREATE TABLE research (id INT PRIMARY KEY, company_id INT, title VARCHAR(255), lead_researcher VARCHAR(255), start_date DATE);",
+  "sql": "SELECT lead_researcher FROM research r JOIN company c ON r.company_id = c.id WHERE c.startup_date >= DATE_SUB(CURDATE(), INTERVAL 3 YEAR) AND c.funding = (SELECT MAX(funding) FROM company c WHERE c.startup_date >= DATE_SUB(CURDATE(), INTERVAL 3 YEAR));",
+  "explication": "Select the lead researcher for the biotech startup that received the most funding in the last 3 years.",
+  "domaine": "biotechnology",
+  "complexite": "subqueries"
+ },
+ {
+  "id": "1841",
+  "question": "What is the average age of traditional dances per country?",
+  "schema": "CREATE TABLE Countries (CountryID INT, CountryName VARCHAR(50), Continent VARCHAR(50));\nCREATE TABLE Dances (DanceID INT, DanceName VARCHAR(50), DanceAge INT, CountryID INT);",
+  "sql": "SELECT Context.CountryName, AVG(Dances.DanceAge) AS AvgDanceAge FROM (SELECT * FROM Countries WHERE Continent = 'Americas' OR Continent = 'Africa' OR Continent = 'Asia') AS Context INNER JOIN Dances ON Context.CountryID = Dances.CountryID GROUP BY Context.CountryName;",
+  "explication": "This query first filters the Countries table to only include countries from the Americas, Africa, and Asia. Then, it joins the Countries and Dances tables on CountryID. Finally, it groups the results by CountryName and calculates the average DanceAge for each CountryName to find the average age of traditional dances per country.",
+  "domaine": "cultural preservation",
+  "complexite": "subqueries"
+ },
+ {
+  "id": "4138",
+  "question": "How many lifelong learning courses has a student with ID '2' completed, in chronological order?",
+  "schema": "CREATE TABLE lifelong_learning (student_id INT, course_id INT, completion_date DATE);",
+  "sql": "SELECT student_id, course_id, COUNT(course_id) OVER (PARTITION BY student_id ORDER BY completion_date) as completed_courses FROM lifelong_learning WHERE student_id = 2;",
+  "explication": "Count the number of lifelong learning courses completed by a student with ID '2', in chronological order, using the window function COUNT with a partition on student_id and an ordering on completion_date.",
+  "domaine": "education",
+  "complexite": "window functions"
+ },
+ {
+  "id": "3546",
+  "question": "What are the cryptocurrency exchanges with their corresponding blockchain companies, ranked by exchange ID in ascending order, for the Bitcoin platform?",
+  "schema": "CREATE TABLE cryptocurrency_exchanges (exchange_id INT, exchange_name VARCHAR(50), company_id INT);\nCREATE TABLE blockchain_companies (company_id INT, company_name VARCHAR(50), platform VARCHAR(50));",
+  "sql": "SELECT ce.exchange_name, bc.company_name, ce.exchange_id, ROW_NUMBER() OVER (PARTITION BY bc.platform ORDER BY ce.exchange_id ASC) as rank FROM cryptocurrency_exchanges ce JOIN blockchain_companies bc ON ce.company_id = bc.company_id WHERE bc.platform = 'Bitcoin';",
+  "explication": "The SQL query uses the ROW_NUMBER() function with the PARTITION BY clause to assign a unique rank to each cryptocurrency exchange based on the company platform. It also performs a JOIN operation between the cryptocurrency_exchanges and blockchain_companies tables and filters the data where the platform is Bitcoin. The rank is ordered by exchange_id in ascending order.",
+  "domaine": "blockchain",
+  "complexite": "window functions"
+ },
+ {
+  "id": "382",
+  "question": "What is the average annual precipitation in the past 10 years for each weather station?",
+  "schema": "CREATE TABLE WeatherStation (ID INT, Name VARCHAR(100), Location VARCHAR(100), Elevation FLOAT, AnnualPrecipitation FLOAT);",
+  "sql": "SELECT Name, AVG(AnnualPrecipitation) OVER (PARTITION BY Name ORDER BY Name ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING) AS AvgAnnualPrecipitation FROM WeatherStation WHERE YEAR(CurrentDate) - YEAR(DateInstalled) BETWEEN 1 AND 10;",
+  "explication": "The SQL query calculates the average annual precipitation for each weather station over the past 10 years. It uses the AVG window function with the PARTITION BY clause to calculate the average for each weather station. The ORDER BY clause is not necessary for this query since there is no specific order requirement. The WHERE clause filters the data to only include records from the past 10 years since the weather station was installed.",
+  "domaine": "arctic research",
+  "complexite": "window functions"
+ },
+ {
+  "id": "2414",
+  "question": "List the policy areas with the lowest citizen satisfaction scores.",
+  "schema": "CREATE TABLE Policy (Area VARCHAR(20), Score INT);",
+  "sql": "SELECT Area, Score FROM (SELECT Area, Score, ROW_NUMBER() OVER (ORDER BY Score) AS RN FROM Policy) X WHERE RN IN (1, 2);",
+  "explication": "The SQL query ranks the rows in the Policy table based on their scores, then selects the first two rows (those with the lowest scores), along with their Area and Score columns.",
+  "domaine": "government services",
+  "complexite": "window functions"
+ },
+ {
+  "id": "4767",
+  "question": "List the top 2 AI algorithms with the highest explainability scores, by algorithm subtype, ordered by scores in descending order for the European region.",
+  "schema": "CREATE TABLE ai_algorithms (algorithm_id INT, algorithm_name VARCHAR(50), algorithm_subtype VARCHAR(50), region VARCHAR(50), explainability_score FLOAT);",
+  "sql": "SELECT algorithm_subtype, region, * FROM (SELECT algorithm_subtype, region, algorithm_id, algorithm_name, explainability_score, RANK() OVER (PARTITION BY algorithm_subtype ORDER BY explainability_score DESC) AS rank FROM ai_algorithms WHERE region = 'Europe') ranked WHERE rank <= 2 ORDER BY algorithm_subtype, region, explainability_score DESC;",
+  "explication": "This SQL query lists the top 2 AI algorithms with the highest explainability scores, by algorithm subtype, ordered by scores in descending order for the European region. It uses a subquery with the RANK function and the PARTITION BY clause to rank algorithms by explainability score within each algorithm subtype. Then, it selects rows with a rank less than or equal to 2 from the subquery, and orders the results by algorithm_subtype, region, and explainability_score in descending order.",
+  "domaine": "artificial intelligence",
+  "complexite": "window functions"
+ },
+ {
+  "id": "5576",
+  "question": "Who are the top 5 users with the most followers, and what is their location?",
+  "schema": "CREATE TABLE user_data (user_id INT, name VARCHAR(50), followers INT, location VARCHAR(50));",
+  "sql": "SELECT name, location FROM (SELECT name, location, ROW_NUMBER() OVER (ORDER BY followers DESC) AS rank FROM user_data) AS user_ranks WHERE rank <= 5;",
+  "explication": "This query selects the name and location of the top 5 users with the most followers. It uses a subquery with the ROW_NUMBER() function to assign a rank to each user based on their number of followers and then selects the name and location of the top 5 users from this subquery.",
+  "domaine": "social media",
+  "complexite": "window functions"
+ },
+ {
+  "id": "2219",
+  "question": "What is the average population of cities with a UNESCO World Heritage designation, ordered by designation date?",
+  "schema": "CREATE TABLE cities (name VARCHAR(255), population INT, designation_date DATE);",
+  "sql": "SELECT AVG(population) FROM (SELECT population, ROW_NUMBER() OVER (ORDER BY designation_date) rn FROM cities WHERE name IN (SELECT name FROM heritagesites)) t WHERE rn % 2 = 1;",
+  "explication": "Calculates the average population of cities with a UNESCO World Heritage designation, ordered by designation date. It does this by filtering only the cities in the 'heritagesites' table and selecting every other row (using the modulo operator) to handle potential duplicates in the 'cities' table. Then, it calculates the average population of these cities.",
+  "domaine": "cultural preservation",
+  "complexite": "window functions"
+ },
+ {
+  "id": "1838",
+  "question": "What are the top 3 species with the most sightings across all arctic research stations?",
+  "schema": "CREATE TABLE research_station (id INT, name TEXT);\nCREATE TABLE species_observations (station_id INT, species_name TEXT, sightings INT);",
+  "sql": "SELECT species_name, SUM(sightings) as total_sightings, RANK() OVER (ORDER BY SUM(sightings) DESC) as rank FROM species_observations GROUP BY species_name HAVING rank <= 3;",
+  "explication": "Find the top 3 species with the most sightings across all arctic research stations by summing the sightings of each species.",
+  "domaine": "arctic research",
+  "complexite": "window functions"
+ },
+ {
+  "id": "456",
+  "question": "List the intelligence operations and their corresponding threat levels, and rank them based on their threat level and budget.",
+  "schema": "CREATE TABLE intel_ops_threat (id INT, operation VARCHAR, threat VARCHAR, budget INT);",
+  "sql": "SELECT operation, threat, budget, ROW_NUMBER() OVER (PARTITION BY threat ORDER BY budget DESC) as rank FROM intel_ops_threat;",
+  "explication": "The SQL query ranks the intelligence operations based on their threat level and budget by using the ROW_NUMBER() window function with the PARTITION BY clause.",
+  "domaine": "defense security",
+  "complexite": "window functions"
+ },
+ {
+  "id": "5148",
+  "question": "List the unique types of smart city technologies that have been implemented in the top 3 most populous countries in the world.",
+  "schema": "CREATE TABLE smart_city_tech (tech_type VARCHAR(255), country VARCHAR(255));\nCREATE TABLE country_populations (country VARCHAR(255), population INT);",
+  "sql": "SELECT DISTINCT tech_type FROM smart_city_tech SCT WHERE country IN (SELECT country FROM (SELECT country, ROW_NUMBER() OVER (ORDER BY population DESC) as rank FROM country_populations) CP WHERE rank <= 3);",
+  "explication": "The SQL query selects the distinct tech_type column from the smart_city_tech table, filtering the rows by the country column set to any of the top 3 most populous countries in the world. The subquery in the WHERE clause uses the ROW_NUMBER() window function to rank the countries by population in descending order, and then selects only the top 3 countries. The outer subquery aliases this result as CP, and the outer query filters the rows by country set to any of the countries in the CP table. This will result in a list of unique types of smart city technologies that have been implemented in the top 3 most populous countries in the world.",
+  "domaine": "sustainable infrastructure",
+  "complexite": "window functions"
+ },
+ {
+  "id": "4779",
+  "question": "What is the average CO2 emission for the top 3 highest emitting countries since 2015?",
+  "schema": "CREATE TABLE emissions (country VARCHAR(50), year INT, co2_emission INT);",
+  "sql": "SELECT AVG(co2_emission) as avg_emission FROM (SELECT country, year, co2_emission, ROW_NUMBER() OVER (ORDER BY co2_emission DESC) as rn FROM emissions WHERE year >= 2015) t WHERE rn <= 3 GROUP BY country;",
+  "explication": "This SQL query calculates the average CO2 emission for the top 3 highest emitting countries since 2015 by first creating a derived table that ranks the countries by CO2 emission in descending order. The ROW_NUMBER function is used to assign a unique row number to each country, starting from 1 for the highest emitter. The outer query then calculates the average CO2 emission for the top 3 emitters by filtering the derived table with row numbers less than or equal to 3. The result is grouped by country, but since there is only one row per country, the grouping has no effect.",
+  "domaine": "climate change",
+  "complexite": "window functions"
+ },
+ {
+  "id": "360",
+  "question": "What is the change in crime rate for each category, between this year and last year, for the same time period?",
+  "schema": "CREATE TABLE CrimeStatistics (ID INT, CrimeType VARCHAR(50), Date TIMESTAMP, Count INT);",
+  "sql": "SELECT CrimeType, (SUM(Count) OVER (PARTITION BY CrimeType ORDER BY EXTRACT(YEAR FROM Date) ROWS BETWEEN 1 PRECEDING AND 1 PRECEDING)) - SUM(Count) OVER (PARTITION BY CrimeType ORDER BY EXTRACT(YEAR FROM Date)) AS CrimeRateChange FROM CrimeStatistics WHERE Date BETWEEN DATE_TRUNC('year', CURRENT_DATE - INTERVAL '1 year') AND CURRENT_DATE;",
+  "explication": "This query calculates the change in crime rate for each category, between this year and last year, for the same time period. It partitions the data by CrimeType and orders it by the year of the Date, then calculates the difference in crime count for each crime type between last year and this year. The WHERE clause filters the data for the same time period in both years.",
+  "domaine": "public safety",
+  "complexite": "window functions"
+ },
+ {
+  "id": "625",
+  "question": "What is the combined attendance of the Climate Summit and the Adaptation Conference?",
+  "schema": "CREATE TABLE conferences (id INT PRIMARY KEY, name VARCHAR(50), location VARCHAR(50), year INT, attendance INT);",
+  "sql": "SELECT SUM(attendance) FROM conferences WHERE name IN ('Climate Summit', 'Adaptation Conference');",
+  "explication": "The SQL query calculates the sum of the attendance column for the Climate Summit and the Adaptation Conference. This corresponds to the prompt's request to list the combined attendance of the Climate Summit and the Adaptation Conference.",
+  "domaine": "climate change",
+  "complexite": "basic SQL"
+ },
+ {
+  "id": "3818",
+  "question": "Find the top 2 chemical plants with the highest safety violation cost in Japan.",
+  "schema": "CREATE TABLE chemical_plants (plant_id INT, plant_name VARCHAR(50), country VARCHAR(50), safety_violation_cost DECIMAL(10,2));",
+  "sql": "SELECT * FROM (SELECT plant_id, plant_name, safety_violation_cost, ROW_NUMBER() OVER (ORDER BY safety_violation_cost DESC) as rn FROM chemical_plants WHERE country = 'Japan') tmp WHERE rn <= 2;",
+  "explication": "Use the ROW_NUMBER() function to rank chemical plants in Japan by safety_violation_cost in descending order, then select the top 2 plants by filtering the rows with the lowest rank numbers.",
+  "domaine": "chemicals",
+  "complexite": "window functions"
+ },
+ {
+  "id": "4717",
+  "question": "Delete the record of employee with ID 2",
+  "schema": "CREATE SCHEMA IF NOT EXISTS hr;\nCREATE TABLE IF NOT EXISTS employees (id INT, name VARCHAR(50), department VARCHAR(50), hire_date DATE);",
+  "sql": "DELETE FROM hr.employees WHERE id = 2;",
+  "explication": "This query deletes the record from the hr.employees table with id = 2 using the DELETE statement and WHERE clause with the id value.",
+  "domaine": "human resources",
+  "complexite": "basic SQL"
+ },
+ {
+  "id": "4388",
+  "question": "Insert a new drug with a price 10% higher than the average price",
+  "schema": "CREATE TABLE drugs (drug_id INT, drug_name VARCHAR(50), price DECIMAL(10, 2));",
+  "sql": "INSERT INTO drugs (drug_id, drug_name, price) VALUES ((SELECT MAX(drug_id) FROM drugs) + 1, 'DrugD', (SELECT AVG(price) * 1.1 FROM drugs))",
+  "explication": "This query inserts a new drug with a price 10% higher than the average price of all drugs in the table, calculated using a subquery.",
+  "domaine": "pharmaceuticals",
+  "complexite": "subqueries"
+ }
+]
