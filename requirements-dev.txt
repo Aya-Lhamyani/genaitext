@@ -1,0 +1,5 @@
+# Dependances de developpement : tests et construction de la base d'exemples
+-r requirements.txt
+pytest
+datasets
+pandas

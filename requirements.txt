@@ -1,13 +1,17 @@
-sqlglot
-openai
-pytest
-langdetect
-numpy
-sentence-transformers
-streamlit
-chromadb
-datasets
-pandas
+# Dependances d'execution (utilisees par Streamlit Community Cloud)
+# torch en version CPU : beaucoup plus leger que la version par defaut (CUDA)
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch==2.15.0+cpu
+chromadb==1.5.9
 fastapi==0.165.0
-uvicorn==0.55.0
+httpx==0.29.0
+langdetect==1.0.9
+numpy==2.5.5
+openai==3.60.0
+pydantic==2.14.4
+reportlab==5.1.2
 requests==2.34.2
+sentence-transformers==6.3.0
+sqlglot==30.35.0
+streamlit==1.67.0
+uvicorn==0.55.0

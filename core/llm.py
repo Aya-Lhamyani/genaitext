@@ -4,15 +4,24 @@ import os
 import random
 import time
 from dataclasses import dataclass
-from openai import OpenAI
+from openai import APIConnectionError, OpenAI
 
 MODELE_PAR_DEFAUT = "gemini-3.5-flash-lite"
 URL_GEMINI = "https://generativelanguage.googleapis.com/v1beta/openai/"
 ATTENTE_MAX_S = 20.0  # on n'attend jamais plus de 20 s entre deux essais
+CODES_TEMPORAIRES = {500, 502, 503, 504}  # erreurs côté fournisseur, qui passent souvent d'elles-mêmes
 
 
-class QuotaError(RuntimeError):
+class LLMIndisponible(RuntimeError):
+    """Le fournisseur du modèle ne répond pas correctement, même après plusieurs tentatives."""
+
+
+class QuotaError(LLMIndisponible):
     """Limite de requêtes (429) encore atteinte après plusieurs tentatives."""
+
+
+class ModeleSurcharge(LLMIndisponible):
+    """Erreur temporaire du fournisseur (503, délai dépassé...) toujours présente après plusieurs tentatives."""
 
 
 @dataclass
@@ -40,6 +49,11 @@ def est_quota_journalier(e: Exception) -> bool:
     return "perday" in texte or "daily" in texte
 
 
+def est_erreur_temporaire(e: Exception) -> bool:
+    """Erreur du fournisseur (500, 502, 503, 504) ou problème de connexion / délai dépassé."""
+    return getattr(e, "status_code", None) in CODES_TEMPORAIRES or isinstance(e, APIConnectionError)
+
+
 def _retry_after(e: Exception) -> float:
     reponse = getattr(e, "response", None)
     entetes = getattr(reponse, "headers", None) or {}
@@ -60,7 +74,7 @@ class OpenAICompatibleClient(LLMClient):
         self.client = OpenAI(base_url=base_url, api_key=api_key, timeout=30, max_retries=0)
 
     def _appeler(self, modele: str, system: str, messages: list[dict], max_tokens: int):
-        """Appelle le modèle ; en cas de 429, attend puis réessaie avec un délai qui double."""
+        """Appelle le modèle ; en cas de 429 ou d'erreur temporaire, attend puis réessaie avec un délai qui double."""
         delai = self.delai_initial
         for essai in range(1, self.max_essais + 1):
             try:
@@ -71,12 +85,18 @@ class OpenAICompatibleClient(LLMClient):
                     messages=[{"role": "system", "content": system}, *messages],
                 )
             except Exception as e:
-                if not est_limite_de_requetes(e):
-                    raise
-                if est_quota_journalier(e) or essai == self.max_essais:
-                    raise QuotaError(f"Limite de requêtes atteinte pour le modèle {modele}.") from e
+                quota = est_limite_de_requetes(e)
+                if not (quota or est_erreur_temporaire(e)):
+                    raise  # erreur qui ne passera pas en réessayant (requête invalide, clé refusée...)
+                if (quota and est_quota_journalier(e)) or essai == self.max_essais:
+                    if quota:
+                        raise QuotaError(f"Limite de requêtes atteinte pour le modèle {modele}.") from e
+                    raise ModeleSurcharge(
+                        f"Le modèle {modele} est temporairement surchargé (erreur du fournisseur) : réessayez dans quelques instants."
+                    ) from e
                 attente = min(max(delai, _retry_after(e)), ATTENTE_MAX_S) + random.uniform(0, 1)
-                print(f"[LLM] Limite atteinte (429) sur {modele}. Nouvel essai dans {attente:.1f}s ({essai}/{self.max_essais})")
+                nature = "Limite atteinte (429)" if quota else "Erreur temporaire du fournisseur"
+                print(f"[LLM] {nature} sur {modele}. Nouvel essai dans {attente:.1f}s ({essai}/{self.max_essais})")
                 time.sleep(attente)
                 delai *= 2
 
@@ -88,7 +108,7 @@ class OpenAICompatibleClient(LLMClient):
             try:
                 r = self._appeler(modele, system, messages, max_tokens)
                 return LLMResponse(r.choices[0].message.content or "", time.perf_counter() - t0, modele)
-            except QuotaError as e:  # on passe au modèle de secours, s'il y en a un
+            except LLMIndisponible as e:  # on passe au modèle de secours, s'il y en a un
                 derniere_erreur = e
         raise derniere_erreur
 
