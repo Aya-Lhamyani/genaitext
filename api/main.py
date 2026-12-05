@@ -21,6 +21,7 @@ from core.fiches import GenerateurFiches
 from core.generator import DIALECTS, TextToSQL
 from core.llm import MODELE_PAR_DEFAUT, QuotaError, get_client
 from core.rag import BaseConnaissances, EmbedderTransformer, charger_cours
+from core.routeur import detecter_intention
 from core.schema import SchemaError, parse_schema
 
 RACINE = Path(__file__).resolve().parent.parent
@@ -86,7 +87,7 @@ async def lifespan(app):
     yield
 
 
-app = FastAPI(title="Assistant SQL - API", version="1.1", lifespan=lifespan)
+app = FastAPI(title="Assistant SQL - API", version="1.2", lifespan=lifespan)
 
 # ---------- Historique des sessions (en mémoire) ----------
 HISTORIQUE: dict = {}
@@ -124,6 +125,15 @@ class FicheRequest(BaseModel):
     session_id: Optional[str] = None
 
 
+class AskRequest(BaseModel):
+    question: str = Field(min_length=1, max_length=2000)
+    ddl: str = Field(min_length=1)
+    dialecte: str = "sqlite"
+    langue: Optional[Literal["fr", "en"]] = None
+    avec_exemples: bool = True
+    session_id: Optional[str] = None
+
+
 # ---------- Outils ----------
 def _reponse_sql(rep) -> dict:
     d = asdict(rep)
@@ -141,10 +151,28 @@ def _reponse_cours(rep) -> dict:
     }
 
 
+def _executer_sql(llm, ddl: str, dialecte: str, question: str, langue, avec_exemples: bool) -> dict:
+    base_ex = get_base_exemples() if (avec_exemples and exemples_disponibles()) else None
+    rep = TextToSQL(llm, ddl, dialecte, base_exemples=base_ex).ask(question, langue)
+    return _reponse_sql(rep)
+
+
+def _executer_cours(llm, ddl: str, dialecte: str, question: str, langue) -> dict:
+    schema = parse_schema(ddl)
+    rep = Enseignant(llm, get_base_connaissances(), schema.to_prompt(), DIALECTS[dialecte]).repondre(question, langue)
+    return _reponse_cours(rep)
+
+
+def _executer_fiche(llm, ddl: str, dialecte: str, notion: str, type_document: str, langue) -> dict:
+    data = asdict(GenerateurFiches(llm, get_base_connaissances(), ddl, dialecte).generer(notion, type_document, langue))
+    data["mode"] = "fiche"
+    return data
+
+
 def _erreur_modele(e: Exception) -> HTTPException:
     if isinstance(e, QuotaError):
         return HTTPException(503, "Quota du modèle atteint : réessayez dans quelques instants ou changez de modèle (variable LLM_MODEL).")
-    if isinstance(e, RuntimeError):  # par exemple : clé API absente
+    if isinstance(e, RuntimeError):  # par exemple : clé API absente, modèle surchargé
         return HTTPException(503, str(e))
     return HTTPException(502, f"Le service du modèle est indisponible : {e}")
 
@@ -152,6 +180,13 @@ def _erreur_modele(e: Exception) -> HTTPException:
 def _verifier_dialecte(dialecte: str) -> None:
     if dialecte not in DIALECTS:
         raise HTTPException(422, f"Dialecte non supporté : {dialecte}. Choix : {', '.join(DIALECTS)}")
+
+
+def _verifier_schema(ddl: str):
+    try:
+        return parse_schema(ddl)
+    except SchemaError as e:
+        raise HTTPException(422, str(e)) from e
 
 
 # ---------- Endpoints ----------
@@ -173,10 +208,7 @@ def schema_exemple():
 
 @app.post("/schema/parse")
 def schema_parse(req: SchemaRequest):
-    try:
-        schema = parse_schema(req.ddl)
-    except SchemaError as e:
-        raise HTTPException(422, str(e)) from e
+    schema = _verifier_schema(req.ddl)
     return {"n_tables": len(schema.tables), "warnings": list(schema.warnings)}
 
 
@@ -186,20 +218,14 @@ def chat(req: ChatRequest):
     question = req.question.strip()
     if not question:
         raise HTTPException(422, "La question est vide.")
-    try:
-        schema = parse_schema(req.ddl)
-    except SchemaError as e:
-        raise HTTPException(422, str(e)) from e
+    _verifier_schema(req.ddl)
 
     try:
         llm = get_llm()
         if req.mode == "sql":
-            base_ex = get_base_exemples() if (req.avec_exemples and exemples_disponibles()) else None
-            rep = TextToSQL(llm, req.ddl, req.dialecte, base_exemples=base_ex).ask(question, req.langue)
-            data = _reponse_sql(rep)
+            data = _executer_sql(llm, req.ddl, req.dialecte, question, req.langue, req.avec_exemples)
         else:
-            rep = Enseignant(llm, get_base_connaissances(), schema.to_prompt(), DIALECTS[req.dialecte]).repondre(question, req.langue)
-            data = _reponse_cours(rep)
+            data = _executer_cours(llm, req.ddl, req.dialecte, question, req.langue)
     except Exception as e:  # réseau, clé absente, quota, délai dépassé...
         raise _erreur_modele(e) from e
 
@@ -215,20 +241,44 @@ def creer_fiche(req: FicheRequest):
     notion = req.notion.strip()
     if not notion:
         raise HTTPException(422, "La notion est vide.")
-    try:
-        parse_schema(req.ddl)
-    except SchemaError as e:
-        raise HTTPException(422, str(e)) from e
+    _verifier_schema(req.ddl)
 
     try:
-        generateur = GenerateurFiches(get_llm(), get_base_connaissances(), req.ddl, req.dialecte)
-        data = asdict(generateur.generer(notion, req.type_document, req.langue))
+        data = _executer_fiche(get_llm(), req.ddl, req.dialecte, notion, req.type_document, req.langue)
     except Exception as e:
         raise _erreur_modele(e) from e
 
-    data["mode"] = "fiche"
     if req.session_id:
         _ajouter_historique(req.session_id, "fiche", notion, data)
+    return data
+
+
+@app.post("/ask")
+def ask(req: AskRequest):
+    """Mode automatique : l'assistant détecte s'il faut générer du SQL, expliquer une notion ou produire une fiche."""
+    _verifier_dialecte(req.dialecte)
+    question = req.question.strip()
+    if not question:
+        raise HTTPException(422, "La question est vide.")
+    schema = _verifier_schema(req.ddl)
+
+    try:
+        llm = get_llm()
+        choix = detecter_intention(llm, question, schema.to_prompt())
+        if choix.intention == "fiche":
+            data = _executer_fiche(llm, req.ddl, req.dialecte, choix.notion or question, choix.type_document, req.langue)
+        elif choix.intention == "learn":
+            data = _executer_cours(llm, req.ddl, req.dialecte, question, req.langue)
+        else:
+            data = _executer_sql(llm, req.ddl, req.dialecte, question, req.langue, req.avec_exemples)
+    except Exception as e:
+        raise _erreur_modele(e) from e
+
+    data["auto"] = True                          # l'interface affiche « mode détecté automatiquement »
+    data["intention_source"] = choix.source      # "llm" ou "regles" (utile pour l'évaluation)
+    data["latency_s"] = data.get("latency_s", 0.0) + choix.latency_s
+    if req.session_id:
+        _ajouter_historique(req.session_id, data["mode"], question, data)
     return data
 
 

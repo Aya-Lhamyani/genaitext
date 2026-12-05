@@ -1,0 +1,1514 @@
+[
+ {
+  "id": "S0005",
+  "db_id": "concert_singer",
+  "question": "What is the average, minimum, and maximum age for all French singers?",
+  "query": "SELECT avg(age) , min(age) , max(age) FROM singer WHERE country = 'France'",
+  "difficulte": "medium",
+  "pred": "SELECT AVG(Age), MIN(Age), MAX(Age) FROM singer WHERE Country = 'France'",
+  "statut": "valide",
+  "valide": true,
+  "essais": 1,
+  "temps": 5.716,
+  "erreurs": [],
+  "n_exemples": 0
+ },
+ {
+  "id": "S0043",
+  "db_id": "concert_singer",
+  "question": "Find the number of concerts happened in the stadium with the highest capacity .",
+  "query": "select count(*) from concert where stadium_id = (select stadium_id from stadium order by capacity desc limit 1)",
+  "difficulte": "hard",
+  "pred": "SELECT count(*) FROM concert WHERE Stadium_ID = (SELECT Stadium_ID FROM stadium ORDER BY Capacity DESC LIMIT 1)",
+  "statut": "valide",
+  "valide": true,
+  "essais": 1,
+  "temps": 2.536,
+  "erreurs": [],
+  "n_exemples": 0
+ },
+ {
+  "id": "S0055",
+  "db_id": "pets_1",
+  "question": "Find the number of distinct type of pets.",
+  "query": "SELECT count(DISTINCT pettype) FROM pets",
+  "difficulte": "easy",
+  "pred": "SELECT COUNT(DISTINCT PetType) FROM Pets",
+  "statut": "valide",
+  "valide": true,
+  "essais": 1,
+  "temps": 1.054,
+  "erreurs": [],
+  "n_exemples": 0
+ },
+ {
+  "id": "S0056",
+  "db_id": "pets_1",
+  "question": "How many different types of pet are there?",
+  "query": "SELECT count(DISTINCT pettype) FROM pets",
+  "difficulte": "easy",
+  "pred": "SELECT COUNT(DISTINCT PetType) FROM Pets",
+  "statut": "valide",
+  "valide": true,
+  "essais": 1,
+  "temps": 0.866,
+  "erreurs": [],
+  "n_exemples": 0
+ },
+ {
+  "id": "S0061",
+  "db_id": "pets_1",
+  "question": "Find the major and age of students who do not have a cat pet.",
+  "query": "SELECT major , age FROM student WHERE stuid NOT IN (SELECT T1.stuid FROM student AS T1 JOIN has_pet AS T2 ON T1.stuid = T2.stuid JOIN pets AS T3 ON T3.petid = T2.petid WHERE T3.pettype = 'cat')",
+  "difficulte": "extra",
+  "pred": "SELECT Major, Age FROM Student WHERE StuID NOT IN (SELECT T1.StuID FROM Has_Pet AS T1 JOIN Pets AS T2 ON T1.PetID = T2.PetID WHERE T2.PetType = 'cat')",
+  "statut": "valide",
+  "valide": true,
+  "essais": 1,
+  "temps": 2.551,
+  "erreurs": [],
+  "n_exemples": 0
+ },
+ {
+  "id": "S0083",
+  "db_id": "pets_1",
+  "question": "Find the last name of the student who has a cat that is age 3.",
+  "query": "SELECT T1.lname FROM student AS T1 JOIN has_pet AS T2 ON T1.stuid = T2.stuid JOIN pets AS T3 ON T3.petid = T2.petid WHERE T3.pet_age = 3 AND T3.pettype = 'cat'",
+  "difficulte": "hard",
+  "pred": "SELECT T1.LName FROM Student AS T1 JOIN Has_Pet AS T2 ON T1.StuID = T2.StuID JOIN Pets AS T3 ON T2.PetID = T3.PetID WHERE T3.PetType = 'cat' AND T3.pet_age = 3",
+  "statut": "valide",
+  "valide": true,
+  "essais": 1,
+  "temps": 1.572,
+  "erreurs": [],
+  "n_exemples": 0
+ },
+ {
+  "id": "S0087",
+  "db_id": "car_1",
+  "question": "How many continents are there?",
+  "query": "SELECT count(*) FROM CONTINENTS;",
+  "difficulte": "easy",
+  "pred": "SELECT COUNT(*) FROM continents",
+  "statut": "valide",
+  "valide": true,
+  "essais": 1,
+  "temps": 1.124,
+  "erreurs": [],
+  "n_exemples": 0
+ },
+ {
+  "id": "S0096",
+  "db_id": "car_1",
+  "question": "What is the model of the car with the smallest amount of horsepower?",
+  "query": "SELECT T1.Model FROM CAR_NAMES AS T1 JOIN CARS_DATA AS T2 ON T1.MakeId = T2.Id ORDER BY T2.horsepower ASC LIMIT 1;",
+  "difficulte": "hard",
+  "pred": "SELECT T1.Model FROM car_names AS T1 JOIN cars_data AS T2 ON T1.MakeId = T2.Id ORDER BY CAST(T2.Horsepower AS REAL) ASC LIMIT 1",
+  "statut": "valide",
+  "valide": true,
+  "essais": 1,
+  "temps": 2.993,
+  "erreurs": [],
+  "n_exemples": 0
+ },
+ {
+  "id": "S0097",
+  "db_id": "car_1",
+  "question": "Find the model of the car whose weight is below the average weight.",
+  "query": "SELECT T1.model FROM CAR_NAMES AS T1 JOIN CARS_DATA AS T2 ON T1.MakeId = T2.Id WHERE T2.Weight < (SELECT avg(Weight) FROM CARS_DATA)",
+  "difficulte": "extra",
+  "pred": "SELECT T1.Model FROM car_names AS T1 JOIN cars_data AS T2 ON T1.MakeId = T2.Id WHERE T2.Weight < (SELECT AVG(Weight) FROM cars_data)",
+  "statut": "valide",
+  "valide": true,
+  "essais": 1,
+  "temps": 3.599,
+  "erreurs": [],
+  "n_exemples": 0
+ },
+ {
+  "id": "S0101",
+  "db_id": "car_1",
+  "question": "Find the make and production time of the cars that were produced in the earliest year?",
+  "query": "SELECT T2.Make , T1.Year FROM CARS_DATA AS T1 JOIN CAR_NAMES AS T2 ON T1.Id = T2.MakeId WHERE T1.Year = (SELECT min(YEAR) FROM CARS_DATA);",
+  "difficulte": "extra",
+  "pred": "SELECT T2.Make, T1.Year FROM cars_data AS T1 JOIN car_names AS T2 ON T1.Id = T2.MakeId WHERE T1.Year = (SELECT MIN(Year) FROM cars_data)",
+  "statut": "valide",
+  "valide": true,
+  "essais": 2,
+  "temps": 2.845,
+  "erreurs": [],
+  "n_exemples": 0
+ },
+ {
+  "id": "S0105",
+  "db_id": "car_1",
+  "question": "How many car makers are there in each continents? List the continent name and the count.",
+  "query": "SELECT T1.Continent , count(*) FROM CONTINENTS AS T1 JOIN COUNTRIES AS T2 ON T1.ContId = T2.continent JOIN car_makers AS T3 ON T2.CountryId = T3.Country GROUP BY T1.Continent;",
+  "difficulte": "hard",
+  "pred": "SELECT T1.Continent, COUNT(T2.Id) FROM continents AS T1 JOIN countries AS T3 ON T1.ContId = T3.Continent JOIN car_makers AS T2 ON T3.CountryId = T2.Country GROUP BY T1.ContId",
+  "statut": "valide",
+  "valide": true,
+  "essais": 1,
+  "temps": 1.923,
+  "erreurs": [],
+  "n_exemples": 0
+ },
+ {
+  "id": "S0106",
+  "db_id": "car_1",
+  "question": "What is the name of each continent and how many car makers are there in each one?",
+  "query": "SELECT T1.Continent , count(*) FROM CONTINENTS AS T1 JOIN COUNTRIES AS T2 ON T1.ContId = T2.continent JOIN car_makers AS T3 ON T2.CountryId = T3.Country GROUP BY T1.Continent;",
+  "difficulte": "hard",
+  "pred": "SELECT T1.Continent, COUNT(T2.Id) FROM continents AS T1 JOIN countries AS T3 ON T1.ContId = T3.Continent JOIN car_makers AS T2 ON T3.CountryId = T2.Country GROUP BY T1.ContId, T1.Continent",
+  "statut": "valide",
+  "valide": true,
+  "essais": 1,
+  "temps": 2.678,
+  "erreurs": [],
+  "n_exemples": 0
+ },
+ {
+  "id": "S0111",
+  "db_id": "car_1",
+  "question": "What is the accelerate of the car make amc hornet sportabout (sw)?",
+  "query": "SELECT T1.Accelerate FROM CARS_DATA AS T1 JOIN CAR_NAMES AS T2 ON T1.Id = T2.MakeId WHERE T2.Make = 'amc hornet sportabout (sw)';",
+  "difficulte": "medium",
+  "pred": "SELECT T1.Accelerate FROM cars_data AS T1 INNER JOIN car_names AS T2 ON T1.Id = T2.MakeId WHERE T2.Make = 'amc hornet sportabout (sw)'",
+  "statut": "valide",
+  "valide": true,
+  "essais": 1,
+  "temps": 2.587,
+  "erreurs": [],
+  "n_exemples": 0
+ },
+ {
+  "id": "S0132",
+  "db_id": "car_1",
+  "question": "What is the largest amount of horsepower for the models with 3 cylinders and what make is it?",
+  "query": "SELECT T2.horsepower , T1.Make FROM CAR_NAMES AS T1 JOIN CARS_DATA AS T2 ON T1.MakeId = T2.Id WHERE T2.cylinders = 3 ORDER BY T2.horsepower DESC LIMIT 1;",
+  "difficulte": "extra",
+  "pred": "SELECT T1.Horsepower, T2.Make FROM cars_data AS T1 JOIN car_names AS T2 ON T1.Id = T2.MakeId WHERE T1.Cylinders = 3 ORDER BY CAST(T1.Horsepower AS REAL) DESC LIMIT 1",
+  "statut": "valide",
+  "valide": true,
+  "essais": 1,
+  "temps": 1.501,
+  "erreurs": [],
+  "n_exemples": 0
+ },
+ {
+  "id": "S0153",
+  "db_id": "car_1",
+  "question": "In which years cars were produced weighing no less than 3000 and no more than 4000 ?",
+  "query": "select distinct year from cars_data where weight between 3000 and 4000;",
+  "difficulte": "easy",
+  "pred": "SELECT Year FROM cars_data WHERE Weight BETWEEN 3000 AND 4000",
+  "statut": "valide",
+  "valide": true,
+  "essais": 1,
+  "temps": 2.996,
+  "erreurs": [],
+  "n_exemples": 0
+ },
+ {
+  "id": "S0154",
+  "db_id": "car_1",
+  "question": "What are the different years in which there were cars produced that weighed less than 4000 and also cars that weighted more than 3000 ?",
+  "query": "select distinct year from cars_data where weight between 3000 and 4000;",
+  "difficulte": "easy",
+  "pred": "SELECT DISTINCT Year FROM cars_data WHERE Weight < 4000 INTERSECT SELECT DISTINCT Year FROM cars_data WHERE Weight > 3000",
+  "statut": "valide",
+  "valide": true,
+  "essais": 1,
+  "temps": 2.843,
+  "erreurs": [],
+  "n_exemples": 0
+ },
+ {
+  "id": "S0159",
+  "db_id": "car_1",
+  "question": "How many cars have a larger accelerate than the car with the largest horsepower?",
+  "query": "SELECT COUNT(*) FROM CARS_DATA WHERE Accelerate > ( SELECT Accelerate FROM CARS_DATA ORDER BY Horsepower DESC LIMIT 1 );",
+  "difficulte": "hard",
+  "pred": "SELECT count(*) FROM cars_data WHERE Accelerate > (SELECT Accelerate FROM cars_data ORDER BY CAST(Horsepower AS REAL) DESC LIMIT 1)",
+  "statut": "valide",
+  "valide": true,
+  "essais": 1,
+  "temps": 1.11,
+  "erreurs": [],
+  "n_exemples": 0
+ },
+ {
+  "id": "S0179",
+  "db_id": "flight_2",
+  "question": "Which country does Airline \"JetBlue Airways\" belong to?",
+  "query": "SELECT Country FROM AIRLINES WHERE Airline = \"JetBlue Airways\"",
+  "difficulte": "easy",
+  "pred": "SELECT Country FROM airlines WHERE Airline = 'JetBlue Airways'",
+  "statut": "valide",
+  "valide": true,
+  "essais": 1,
+  "temps": 6.514,
+  "erreurs": [],
+  "n_exemples": 0
+ },
+ {
+  "id": "S0181",
+  "db_id": "flight_2",
+  "question": "What is the abbreviation of Airline \"JetBlue Airways\"?",
+  "query": "SELECT Abbreviation FROM AIRLINES WHERE Airline = \"JetBlue Airways\"",
+  "difficulte": "easy",
+  "pred": "SELECT Abbreviation FROM airlines WHERE Airline = 'JetBlue Airways'",
+  "statut": "valide",
+  "valide": true,
+  "essais": 1,
+  "temps": 3.279,
+  "erreurs": [],
+  "n_exemples": 0
+ },
+ {
+  "id": "S0184",
+  "db_id": "flight_2",
+  "question": "What are the airline names and abbreviations for airlines in the USA?",
+  "query": "SELECT Airline , Abbreviation FROM AIRLINES WHERE Country = \"USA\"",
+  "difficulte": "medium",
+  "pred": "SELECT Airline, Abbreviation FROM airlines WHERE Country = 'USA'",
+  "statut": "valide",
+  "valide": true,
+  "essais": 1,
+  "temps": 1.35,
+  "erreurs": [],
+  "n_exemples": 0
+ },
+ {
+  "id": "S0186",
+  "db_id": "flight_2",
+  "question": "Give the airport code and airport name corresonding to the city Anthony.",
+  "query": "SELECT AirportCode , AirportName FROM AIRPORTS WHERE city = \"Anthony\"",
+  "difficulte": "medium",
+  "pred": "SELECT AirportCode, AirportName FROM airports WHERE City = 'Anthony'",
+  "statut": "valide",
+  "valide": true,
+  "essais": 1,
+  "temps": 0.987,
+  "erreurs": [],
+  "n_exemples": 0
+ },
+ {
+  "id": "S0192",
+  "db_id": "flight_2",
+  "question": "Return the number of flights.",
+  "query": "SELECT count(*) FROM FLIGHTS",
+  "difficulte": "easy",
+  "pred": "SELECT COUNT(*) FROM flights",
+  "statut": "valide",
+  "valide": true,
+  "essais": 1,
+  "temps": 0.838,
+  "erreurs": [],
+  "n_exemples": 0
+ },
+ {
+  "id": "S0222",
+  "db_id": "flight_2",
+  "question": "Which city has the most frequent destination airport?",
+  "query": "SELECT T1.City FROM AIRPORTS AS T1 JOIN FLIGHTS AS T2 ON T1.AirportCode = T2.DestAirport GROUP BY T1.City ORDER BY count(*) DESC LIMIT 1",
+  "difficulte": "extra",
+  "pred": "SELECT T1.City FROM airports AS T1 JOIN flights AS T2 ON T1.AirportCode = T2.DestAirport GROUP BY T1.City ORDER BY COUNT(*) DESC LIMIT 1",
+  "statut": "valide",
+  "valide": true,
+  "essais": 1,
+  "temps": 1.058,
+  "erreurs": [],
+  "n_exemples": 0
+ },
+ {
+  "id": "S0224",
+  "db_id": "flight_2",
+  "question": "Which city is the most frequent source airport?",
+  "query": "SELECT T1.City FROM AIRPORTS AS T1 JOIN FLIGHTS AS T2 ON T1.AirportCode = T2.SourceAirport GROUP BY T1.City ORDER BY count(*) DESC LIMIT 1",
+  "difficulte": "extra",
+  "pred": "SELECT T1.City FROM airports AS T1 JOIN flights AS T2 ON T1.AirportCode = T2.SourceAirport GROUP BY T1.City ORDER BY count(*) DESC LIMIT 1",
+  "statut": "valide",
+  "valide": true,
+  "essais": 1,
+  "temps": 4.027,
+  "erreurs": [],
+  "n_exemples": 0
+ },
+ {
+  "id": "S0238",
+  "db_id": "flight_2",
+  "question": "Which airlines have departing flights from both APG and CVO airports?",
+  "query": "SELECT T1.Airline FROM AIRLINES AS T1 JOIN FLIGHTS AS T2 ON T1.uid = T2.Airline WHERE T2.SourceAirport = \"APG\" INTERSECT SELECT T1.Airline FROM AIRLINES AS T1 JOIN FLIGHTS AS T2 ON T1.uid = T2.Airline WHERE T2.SourceAirport = \"CVO\"",
+  "difficulte": "extra",
+  "pred": "SELECT T1.Airline, T2.Airline FROM flights AS T1 INNER JOIN flights AS T2 ON T1.Airline = T2.Airline WHERE T1.SourceAirport = 'APG' AND T2.SourceAirport = 'CVO'",
+  "statut": "valide",
+  "valide": true,
+  "essais": 1,
+  "temps": 3.745,
+  "erreurs": [],
+  "n_exemples": 0
+ },
+ {
+  "id": "S0244",
+  "db_id": "flight_2",
+  "question": "Which airlines have less than 200 flights?",
+  "query": "SELECT T1.Airline FROM AIRLINES AS T1 JOIN FLIGHTS AS T2 ON T1.uid = T2.Airline GROUP BY T1.Airline HAVING count(*) < 200",
+  "difficulte": "medium",
+  "pred": "SELECT T1.Airline FROM airlines AS T1 JOIN flights AS T2 ON T1.uid = T2.Airline GROUP BY T1.uid, T1.Airline HAVING COUNT(*) < 200",
+  "statut": "valide",
+  "valide": true,
+  "essais": 1,
+  "temps": 1.267,
+  "erreurs": [],
+  "n_exemples": 0
+ },
+ {
+  "id": "S0262",
+  "db_id": "employee_hire_evaluation",
+  "question": "List the names of employees and sort in ascending order of age.",
+  "query": "SELECT name FROM employee ORDER BY age",
+  "difficulte": "easy",
+  "pred": "SELECT",
+  "statut": "schema_illisible",
+  "valide": false,
+  "essais": 0,
+  "temps": 0.0,
+  "erreurs": [
+   "Schéma illisible : Expecting ). Line 23, Col: 21.\n  mployee_ID\" int,\n\"Start_from\" text,\n\"Is_full_time\" bool,\nPRIMARY KEY (\"Employee_ID\"),\nFOREIGN KEY (`\u001b[4mShop_ID\u001b[0m`) REFERENCES `shop`(`Shop_ID`),\nFOREIGN KEY (`Emplo"
+  ],
+  "n_exemples": 0
+ },
+ {
+  "id": "S0265",
+  "db_id": "employee_hire_evaluation",
+  "question": "Which cities do more than one employee under age 30 come from?",
+  "query": "SELECT city FROM employee WHERE age < 30 GROUP BY city HAVING count(*) > 1",
+  "difficulte": "medium",
+  "pred": "SELECT",
+  "statut": "schema_illisible",
+  "valide": false,
+  "essais": 0,
+  "temps": 0.0,
+  "erreurs": [
+   "Schéma illisible : Expecting ). Line 23, Col: 21.\n  mployee_ID\" int,\n\"Start_from\" text,\n\"Is_full_time\" bool,\nPRIMARY KEY (\"Employee_ID\"),\nFOREIGN KEY (`\u001b[4mShop_ID\u001b[0m`) REFERENCES `shop`(`Shop_ID`),\nFOREIGN KEY (`Emplo"
+  ],
+  "n_exemples": 0
+ },
+ {
+  "id": "S0267",
+  "db_id": "employee_hire_evaluation",
+  "question": "Find the number of shops in each location.",
+  "query": "SELECT count(*) , LOCATION FROM shop GROUP BY LOCATION",
+  "difficulte": "medium",
+  "pred": "SELECT",
+  "statut": "schema_illisible",
+  "valide": false,
+  "essais": 0,
+  "temps": 0.0,
+  "erreurs": [
+   "Schéma illisible : Expecting ). Line 23, Col: 21.\n  mployee_ID\" int,\n\"Start_from\" text,\n\"Is_full_time\" bool,\nPRIMARY KEY (\"Employee_ID\"),\nFOREIGN KEY (`\u001b[4mShop_ID\u001b[0m`) REFERENCES `shop`(`Shop_ID`),\nFOREIGN KEY (`Emplo"
+  ],
+  "n_exemples": 0
+ },
+ {
+  "id": "S0277",
+  "db_id": "employee_hire_evaluation",
+  "question": "find the name of employee who was awarded the most times in the evaluation.",
+  "query": "SELECT t1.name FROM employee AS t1 JOIN evaluation AS t2 ON t1.Employee_ID = t2.Employee_ID GROUP BY t2.Employee_ID ORDER BY count(*) DESC LIMIT 1",
+  "difficulte": "extra",
+  "pred": "SELECT",
+  "statut": "schema_illisible",
+  "valide": false,
+  "essais": 0,
+  "temps": 0.0,
+  "erreurs": [
+   "Schéma illisible : Expecting ). Line 23, Col: 21.\n  mployee_ID\" int,\n\"Start_from\" text,\n\"Is_full_time\" bool,\nPRIMARY KEY (\"Employee_ID\"),\nFOREIGN KEY (`\u001b[4mShop_ID\u001b[0m`) REFERENCES `shop`(`Shop_ID`),\nFOREIGN KEY (`Emplo"
+  ],
+  "n_exemples": 0
+ },
+ {
+  "id": "S0283",
+  "db_id": "employee_hire_evaluation",
+  "question": "What is the name of the shop that is hiring the largest number of employees?",
+  "query": "SELECT t2.name FROM hiring AS t1 JOIN shop AS t2 ON t1.shop_id = t2.shop_id GROUP BY t1.shop_id ORDER BY count(*) DESC LIMIT 1",
+  "difficulte": "extra",
+  "pred": "SELECT",
+  "statut": "schema_illisible",
+  "valide": false,
+  "essais": 0,
+  "temps": 0.0,
+  "erreurs": [
+   "Schéma illisible : Expecting ). Line 23, Col: 21.\n  mployee_ID\" int,\n\"Start_from\" text,\n\"Is_full_time\" bool,\nPRIMARY KEY (\"Employee_ID\"),\nFOREIGN KEY (`\u001b[4mShop_ID\u001b[0m`) REFERENCES `shop`(`Shop_ID`),\nFOREIGN KEY (`Emplo"
+  ],
+  "n_exemples": 0
+ },
+ {
+  "id": "S0285",
+  "db_id": "employee_hire_evaluation",
+  "question": "Find the name of the shops that do not hire any employee.",
+  "query": "SELECT name FROM shop WHERE shop_id NOT IN (SELECT shop_id FROM hiring)",
+  "difficulte": "hard",
+  "pred": "SELECT",
+  "statut": "schema_illisible",
+  "valide": false,
+  "essais": 0,
+  "temps": 0.0,
+  "erreurs": [
+   "Schéma illisible : Expecting ). Line 23, Col: 21.\n  mployee_ID\" int,\n\"Start_from\" text,\n\"Is_full_time\" bool,\nPRIMARY KEY (\"Employee_ID\"),\nFOREIGN KEY (`\u001b[4mShop_ID\u001b[0m`) REFERENCES `shop`(`Shop_ID`),\nFOREIGN KEY (`Emplo"
+  ],
+  "n_exemples": 0
+ },
+ {
+  "id": "S0290",
+  "db_id": "employee_hire_evaluation",
+  "question": "Find the total amount of bonus given in all the evaluations.",
+  "query": "SELECT sum(bonus) FROM evaluation",
+  "difficulte": "easy",
+  "pred": "SELECT",
+  "statut": "schema_illisible",
+  "valide": false,
+  "essais": 0,
+  "temps": 0.0,
+  "erreurs": [
+   "Schéma illisible : Expecting ). Line 23, Col: 21.\n  mployee_ID\" int,\n\"Start_from\" text,\n\"Is_full_time\" bool,\nPRIMARY KEY (\"Employee_ID\"),\nFOREIGN KEY (`\u001b[4mShop_ID\u001b[0m`) REFERENCES `shop`(`Shop_ID`),\nFOREIGN KEY (`Emplo"
+  ],
+  "n_exemples": 0
+ },
+ {
+  "id": "S0292",
+  "db_id": "employee_hire_evaluation",
+  "question": "What is all the information about hiring?",
+  "query": "SELECT * FROM hiring",
+  "difficulte": "easy",
+  "pred": "SELECT",
+  "statut": "schema_illisible",
+  "valide": false,
+  "essais": 0,
+  "temps": 0.0,
+  "erreurs": [
+   "Schéma illisible : Expecting ). Line 23, Col: 21.\n  mployee_ID\" int,\n\"Start_from\" text,\n\"Is_full_time\" bool,\nPRIMARY KEY (\"Employee_ID\"),\nFOREIGN KEY (`\u001b[4mShop_ID\u001b[0m`) REFERENCES `shop`(`Shop_ID`),\nFOREIGN KEY (`Emplo"
+  ],
+  "n_exemples": 0
+ },
+ {
+  "id": "S0297",
+  "db_id": "cre_Doc_Template_Mgt",
+  "question": "How many documents do we have?",
+  "query": "SELECT count(*) FROM Documents",
+  "difficulte": "easy",
+  "pred": "SELECT COUNT(*) FROM Documents",
+  "statut": "valide",
+  "valide": true,
+  "essais": 1,
+  "temps": 2.703,
+  "erreurs": [],
+  "n_exemples": 0
+ },
+ {
+  "id": "S0321",
+  "db_id": "cre_Doc_Template_Mgt",
+  "question": "Show all distinct template type codes for all templates.",
+  "query": "SELECT DISTINCT template_type_code FROM Templates",
+  "difficulte": "easy",
+  "pred": "SELECT DISTINCT Template_Type_Code FROM Templates",
+  "statut": "valide",
+  "valide": true,
+  "essais": 1,
+  "temps": 0.845,
+  "erreurs": [],
+  "n_exemples": 0
+ },
+ {
+  "id": "S0337",
+  "db_id": "cre_Doc_Template_Mgt",
+  "question": "What is the template type code of the template used by document with the name \"Data base\"?",
+  "query": "SELECT T1.template_type_code FROM Templates AS T1 JOIN Documents AS T2 ON T1.template_id = T2.template_id WHERE T2.document_name = \"Data base\"",
+  "difficulte": "medium",
+  "pred": "SELECT T1.Template_Type_Code FROM Templates AS T1 JOIN Documents AS T2 ON T1.Template_ID = T2.Template_ID WHERE T2.Document_Name = 'Data base'",
+  "statut": "valide",
+  "valide": true,
+  "essais": 1,
+  "temps": 0.992,
+  "erreurs": [],
+  "n_exemples": 0
+ },
+ {
+  "id": "S0343",
+  "db_id": "cre_Doc_Template_Mgt",
+  "question": "Which template type code is used by most number of documents?",
+  "query": "SELECT T1.template_type_code FROM Templates AS T1 JOIN Documents AS T2 ON T1.template_id = T2.template_id GROUP BY T1.template_type_code ORDER BY count(*) DESC LIMIT 1",
+  "difficulte": "extra",
+  "pred": "SELECT T.Template_Type_Code FROM Templates AS T JOIN Documents AS D ON T.Template_ID = D.Template_ID GROUP BY T.Template_Type_Code ORDER BY COUNT(D.Document_ID) DESC LIMIT 1",
+  "statut": "valide",
+  "valide": true,
+  "essais": 1,
+  "temps": 1.749,
+  "erreurs": [],
+  "n_exemples": 0
+ },
+ {
+  "id": "S0346",
+  "db_id": "cre_Doc_Template_Mgt",
+  "question": "What are the codes of template types that are not used for any document?",
+  "query": "SELECT template_type_code FROM Templates EXCEPT SELECT template_type_code FROM Templates AS T1 JOIN Documents AS T2 ON T1.template_id = T2.template_id",
+  "difficulte": "hard",
+  "pred": "SELECT Template_Type_Code FROM Ref_Template_Types EXCEPT SELECT T.Template_Type_Code FROM Ref_Template_Types T JOIN Templates Tp ON T.Template_Type_Code = Tp.Template_Type_Code JOIN Documents D ON Tp.Template_ID = D.Template_ID",
+  "statut": "valide",
+  "valide": true,
+  "essais": 1,
+  "temps": 1.441,
+  "erreurs": [],
+  "n_exemples": 0
+ },
+ {
+  "id": "S0375",
+  "db_id": "cre_Doc_Template_Mgt",
+  "question": "What is the document id with least number of paragraphs?",
+  "query": "SELECT document_id FROM Paragraphs GROUP BY document_id ORDER BY count(*) ASC LIMIT 1",
+  "difficulte": "hard",
+  "pred": "SELECT Document_ID FROM Paragraphs GROUP BY Document_ID ORDER BY COUNT(Paragraph_ID) ASC LIMIT 1",
+  "statut": "valide",
+  "valide": true,
+  "essais": 1,
+  "temps": 3.313,
+  "erreurs": [],
+  "n_exemples": 0
+ },
+ {
+  "id": "S0393",
+  "db_id": "course_teach",
+  "question": "Show different hometown of teachers and the number of teachers from each hometown.",
+  "query": "SELECT Hometown , COUNT(*) FROM teacher GROUP BY Hometown",
+  "difficulte": "medium",
+  "pred": "SELECT",
+  "statut": "schema_illisible",
+  "valide": false,
+  "essais": 0,
+  "temps": 0.0,
+  "erreurs": [
+   "Schéma illisible : Expecting ). Line 19, Col: 44.\n  \n\"Grade\" int,\nPRIMARY KEY (\"Course_ID\",\"Teacher_ID\",\"Grade\"),\nFOREIGN KEY (\"Course_ID\") REFERENCES `\u001b[4mcourse\u001b[0m`(\"Course_ID\"),\nFOREIGN KEY (\"Teacher_ID\") REFERENCES"
+  ],
+  "n_exemples": 0
+ },
+ {
+  "id": "S0399",
+  "db_id": "course_teach",
+  "question": "Show names of teachers and the courses they are arranged to teach.",
+  "query": "SELECT T3.Name , T2.Course FROM course_arrange AS T1 JOIN course AS T2 ON T1.Course_ID = T2.Course_ID JOIN teacher AS T3 ON T1.Teacher_ID = T3.Teacher_ID",
+  "difficulte": "medium",
+  "pred": "SELECT",
+  "statut": "schema_illisible",
+  "valide": false,
+  "essais": 0,
+  "temps": 0.0,
+  "erreurs": [
+   "Schéma illisible : Expecting ). Line 19, Col: 44.\n  \n\"Grade\" int,\nPRIMARY KEY (\"Course_ID\",\"Teacher_ID\",\"Grade\"),\nFOREIGN KEY (\"Course_ID\") REFERENCES `\u001b[4mcourse\u001b[0m`(\"Course_ID\"),\nFOREIGN KEY (\"Teacher_ID\") REFERENCES"
+  ],
+  "n_exemples": 0
+ },
+ {
+  "id": "S0403",
+  "db_id": "course_teach",
+  "question": "Show the name of the teacher for the math course.",
+  "query": "SELECT T3.Name FROM course_arrange AS T1 JOIN course AS T2 ON T1.Course_ID = T2.Course_ID JOIN teacher AS T3 ON T1.Teacher_ID = T3.Teacher_ID WHERE T2.Course = \"Math\"",
+  "difficulte": "hard",
+  "pred": "SELECT",
+  "statut": "schema_illisible",
+  "valide": false,
+  "essais": 0,
+  "temps": 0.0,
+  "erreurs": [
+   "Schéma illisible : Expecting ). Line 19, Col: 44.\n  \n\"Grade\" int,\nPRIMARY KEY (\"Course_ID\",\"Teacher_ID\",\"Grade\"),\nFOREIGN KEY (\"Course_ID\") REFERENCES `\u001b[4mcourse\u001b[0m`(\"Course_ID\"),\nFOREIGN KEY (\"Teacher_ID\") REFERENCES"
+  ],
+  "n_exemples": 0
+ },
+ {
+  "id": "S0426",
+  "db_id": "museum_visit",
+  "question": "What is the name of the visitor who visited both a museum opened before 2009 and a museum opened after 2011?",
+  "query": "SELECT t1.name FROM visitor AS t1 JOIN visit AS t2 ON t1.id = t2.visitor_id JOIN museum AS t3 ON t3.Museum_ID = t2.Museum_ID WHERE t3.open_year < 2009 INTERSECT SELECT t1.name FROM visitor AS t1 JOIN visit AS t2 ON t1.id = t2.visitor_id JOIN museum AS t3 ON t3.Museum_ID = t2.Museum_ID WHERE t3.open_year > 2011",
+  "difficulte": "extra",
+  "pred": "SELECT",
+  "statut": "schema_illisible",
+  "valide": false,
+  "essais": 0,
+  "temps": 0.0,
+  "erreurs": [
+   "Schéma illisible : Expecting ). Line 21, Col: 44.\n  ,\n\"Total_spent\" real,\nPRIMARY KEY (\"Museum_ID\",\"visitor_ID\"),\nFOREIGN KEY (\"Museum_ID\") REFERENCES `\u001b[4mmuseum\u001b[0m`(\"Museum_ID\"),\nFOREIGN KEY (\"visitor_ID\") REFERENCES"
+  ],
+  "n_exemples": 0
+ },
+ {
+  "id": "S0427",
+  "db_id": "museum_visit",
+  "question": "Find the number of visitors who did not visit any museum opened after 2010.",
+  "query": "SELECT count(*) FROM visitor WHERE id NOT IN (SELECT t2.visitor_id FROM museum AS t1 JOIN visit AS t2 ON t1.Museum_ID = t2.Museum_ID WHERE t1.open_year > 2010)",
+  "difficulte": "extra",
+  "pred": "SELECT",
+  "statut": "schema_illisible",
+  "valide": false,
+  "essais": 0,
+  "temps": 0.0,
+  "erreurs": [
+   "Schéma illisible : Expecting ). Line 21, Col: 44.\n  ,\n\"Total_spent\" real,\nPRIMARY KEY (\"Museum_ID\",\"visitor_ID\"),\nFOREIGN KEY (\"Museum_ID\") REFERENCES `\u001b[4mmuseum\u001b[0m`(\"Museum_ID\"),\nFOREIGN KEY (\"visitor_ID\") REFERENCES"
+  ],
+  "n_exemples": 0
+ },
+ {
+  "id": "S0444",
+  "db_id": "wta_1",
+  "question": "How many different loser names are there?",
+  "query": "SELECT count(DISTINCT loser_name) FROM matches",
+  "difficulte": "easy",
+  "pred": "SELECT COUNT(DISTINCT loser_name) AS unique_loser_names_count FROM matches",
+  "statut": "valide",
+  "valide": true,
+  "essais": 1,
+  "temps": 3.436,
+  "erreurs": [],
+  "n_exemples": 0
+ },
+ {
+  "id": "S0447",
+  "db_id": "wta_1",
+  "question": "List the names of all winners who played in both 2013 and 2016.",
+  "query": "SELECT winner_name FROM matches WHERE YEAR = 2013 INTERSECT SELECT winner_name FROM matches WHERE YEAR = 2016",
+  "difficulte": "hard",
+  "pred": "SELECT DISTINCT p.first_name, p.last_name FROM players p JOIN matches m1 ON p.player_id = m1.winner_id AND m1.year = 2013 JOIN matches m2 ON p.player_id = m2.winner_id AND m2.year = 2016",
+  "statut": "valide",
+  "valide": true,
+  "essais": 1,
+  "temps": 4.392,
+  "erreurs": [],
+  "n_exemples": 0
+ },
+ {
+  "id": "S0448",
+  "db_id": "wta_1",
+  "question": "What are the names of players who won in both 2013 and 2016?",
+  "query": "SELECT winner_name FROM matches WHERE YEAR = 2013 INTERSECT SELECT winner_name FROM matches WHERE YEAR = 2016",
+  "difficulte": "hard",
+  "pred": "SELECT p.first_name, p.last_name FROM players p JOIN matches m1 ON p.player_id = m1.winner_id AND m1.year = 2013 JOIN matches m2 ON p.player_id = m2.winner_id AND m2.year = 2016 GROUP BY p.player_id, p.first_name, p.last_name",
+  "statut": "valide",
+  "valide": true,
+  "essais": 1,
+  "temps": 4.224,
+  "erreurs": [],
+  "n_exemples": 0
+ },
+ {
+  "id": "S0452",
+  "db_id": "wta_1",
+  "question": "What are the first names and country codes for players who won both the WTA Championships and the Australian Open?",
+  "query": "SELECT T1.country_code , T1.first_name FROM players AS T1 JOIN matches AS T2 ON T1.player_id = T2.winner_id WHERE T2.tourney_name = 'WTA Championships' INTERSECT SELECT T1.country_code , T1.first_name FROM players AS T1 JOIN matches AS T2 ON T1.player_id = T2.winner_id WHERE T2.tourney_name = 'Australian Open'",
+  "difficulte": "extra",
+  "pred": "SELECT p.first_name, p.country_code FROM players p WHERE p.player_id IN (SELECT m.winner_id FROM matches m WHERE m.tourney_name = 'WTA Championships') AND p.player_id IN (SELECT m.winner_id FROM matches m WHERE m.tourney_name = 'Australian Open')",
+  "statut": "valide",
+  "valide": true,
+  "essais": 1,
+  "temps": 1.318,
+  "erreurs": [],
+  "n_exemples": 0
+ },
+ {
+  "id": "S0485",
+  "db_id": "wta_1",
+  "question": "How many different winners both participated in the WTA Championships and were left handed?",
+  "query": "SELECT count(DISTINCT winner_name) FROM matches WHERE tourney_name = 'WTA Championships' AND winner_hand = 'L'",
+  "difficulte": "medium",
+  "pred": "SELECT COUNT(DISTINCT m.winner_id) AS count FROM matches m JOIN players p ON m.winner_id = p.player_id WHERE m.tourney_name LIKE '%WTA Championships%' AND p.hand = 'L'",
+  "statut": "valide",
+  "valide": true,
+  "essais": 1,
+  "temps": 1.333,
+  "erreurs": [],
+  "n_exemples": 0
+ },
+ {
+  "id": "S0489",
+  "db_id": "wta_1",
+  "question": "Find the number of players for each hand type.",
+  "query": "SELECT count(*) , hand FROM players GROUP BY hand",
+  "difficulte": "medium",
+  "pred": "SELECT hand, COUNT(*) AS player_count FROM players WHERE hand IS NOT NULL AND hand != '' GROUP BY hand",
+  "statut": "valide",
+  "valide": true,
+  "essais": 1,
+  "temps": 1.717,
+  "erreurs": [],
+  "n_exemples": 0
+ },
+ {
+  "id": "S0499",
+  "db_id": "battle_death",
+  "question": "What are the ids and names of the battles that led to more than 10 people killed in total.",
+  "query": "SELECT T1.id , T1.name FROM battle AS T1 JOIN ship AS T2 ON T1.id = T2.lost_in_battle JOIN death AS T3 ON T2.id = T3.caused_by_ship_id GROUP BY T1.id HAVING sum(T3.killed) > 10",
+  "difficulte": "hard",
+  "pred": "SELECT",
+  "statut": "schema_illisible",
+  "valide": false,
+  "essais": 0,
+  "temps": 0.0,
+  "erreurs": [
+   "Schéma illisible : Expecting ). Line 19, Col: 28.\n  xt,\n\"ship_type\" text,\n\"location\" text,\n\"disposition_of_ship\" text,\nprimary key(\"id\"),\nforeign key (`\u001b[4mlost_in_battle\u001b[0m`) references `battle`(\"id\") \n);\nCREATE TABLE"
+  ],
+  "n_exemples": 0
+ },
+ {
+  "id": "S0522",
+  "db_id": "student_transcripts_tracking",
+  "question": "How many degrees does the engineering department have?",
+  "query": "SELECT count(*) FROM Departments AS T1 JOIN Degree_Programs AS T2 ON T1.department_id = T2.department_id WHERE T1.department_name = 'engineer'",
+  "difficulte": "medium",
+  "pred": "SELECT",
+  "statut": "schema_illisible",
+  "valide": false,
+  "essais": 0,
+  "temps": 0.0,
+  "erreurs": [
+   "Aucune table détectée : le schéma doit contenir des instructions CREATE TABLE."
+  ],
+  "n_exemples": 0
+ },
+ {
+  "id": "S0537",
+  "db_id": "student_transcripts_tracking",
+  "question": "Find the kind of program which most number of students are enrolled in?",
+  "query": "SELECT T1.degree_summary_name FROM Degree_Programs AS T1 JOIN Student_Enrolment AS T2 ON T1.degree_program_id = T2.degree_program_id GROUP BY T1.degree_summary_name ORDER BY count(*) DESC LIMIT 1",
+  "difficulte": "extra",
+  "pred": "SELECT",
+  "statut": "schema_illisible",
+  "valide": false,
+  "essais": 0,
+  "temps": 0.0,
+  "erreurs": [
+   "Aucune table détectée : le schéma doit contenir des instructions CREATE TABLE."
+  ],
+  "n_exemples": 0
+ },
+ {
+  "id": "S0540",
+  "db_id": "student_transcripts_tracking",
+  "question": "What is the program id and the summary of the degree that has the most students enrolled?",
+  "query": "SELECT T1.degree_program_id , T1.degree_summary_name FROM Degree_Programs AS T1 JOIN Student_Enrolment AS T2 ON T1.degree_program_id = T2.degree_program_id GROUP BY T1.degree_program_id ORDER BY count(*) DESC LIMIT 1",
+  "difficulte": "extra",
+  "pred": "SELECT",
+  "statut": "schema_illisible",
+  "valide": false,
+  "essais": 0,
+  "temps": 0.0,
+  "erreurs": [
+   "Aucune table détectée : le schéma doit contenir des instructions CREATE TABLE."
+  ],
+  "n_exemples": 0
+ },
+ {
+  "id": "S0543",
+  "db_id": "student_transcripts_tracking",
+  "question": "Which semesters do not have any student enrolled? List the semester name.",
+  "query": "SELECT semester_name FROM Semesters WHERE semester_id NOT IN( SELECT semester_id FROM Student_Enrolment )",
+  "difficulte": "hard",
+  "pred": "SELECT",
+  "statut": "schema_illisible",
+  "valide": false,
+  "essais": 0,
+  "temps": 0.0,
+  "erreurs": [
+   "Aucune table détectée : le schéma doit contenir des instructions CREATE TABLE."
+  ],
+  "n_exemples": 0
+ },
+ {
+  "id": "S0544",
+  "db_id": "student_transcripts_tracking",
+  "question": "What is the name of the semester with no students enrolled?",
+  "query": "SELECT semester_name FROM Semesters WHERE semester_id NOT IN( SELECT semester_id FROM Student_Enrolment )",
+  "difficulte": "hard",
+  "pred": "SELECT",
+  "statut": "schema_illisible",
+  "valide": false,
+  "essais": 0,
+  "temps": 0.0,
+  "erreurs": [
+   "Aucune table détectée : le schéma doit contenir des instructions CREATE TABLE."
+  ],
+  "n_exemples": 0
+ },
+ {
+  "id": "S0546",
+  "db_id": "student_transcripts_tracking",
+  "question": "What are the names of all courses that have some students enrolled?",
+  "query": "SELECT DISTINCT T1.course_name FROM Courses AS T1 JOIN Student_Enrolment_Courses AS T2 ON T1.course_id = T2.course_id",
+  "difficulte": "easy",
+  "pred": "SELECT",
+  "statut": "schema_illisible",
+  "valide": false,
+  "essais": 0,
+  "temps": 0.0,
+  "erreurs": [
+   "Aucune table détectée : le schéma doit contenir des instructions CREATE TABLE."
+  ],
+  "n_exemples": 0
+ },
+ {
+  "id": "S0561",
+  "db_id": "student_transcripts_tracking",
+  "question": "Which address holds the most number of students currently? List the address id and all lines.",
+  "query": "SELECT T1.address_id , T1.line_1 , T1.line_2 FROM Addresses AS T1 JOIN Students AS T2 ON T1.address_id = T2.current_address_id GROUP BY T1.address_id ORDER BY count(*) DESC LIMIT 1",
+  "difficulte": "extra",
+  "pred": "SELECT",
+  "statut": "schema_illisible",
+  "valide": false,
+  "essais": 0,
+  "temps": 0.0,
+  "erreurs": [
+   "Aucune table détectée : le schéma doit contenir des instructions CREATE TABLE."
+  ],
+  "n_exemples": 0
+ },
+ {
+  "id": "S0574",
+  "db_id": "student_transcripts_tracking",
+  "question": "What is the date and id of the transcript with the least number of results?",
+  "query": "SELECT T2.transcript_date , T1.transcript_id FROM Transcript_Contents AS T1 JOIN Transcripts AS T2 ON T1.transcript_id = T2.transcript_id GROUP BY T1.transcript_id ORDER BY count(*) ASC LIMIT 1",
+  "difficulte": "extra",
+  "pred": "SELECT",
+  "statut": "schema_illisible",
+  "valide": false,
+  "essais": 0,
+  "temps": 0.0,
+  "erreurs": [
+   "Aucune table détectée : le schéma doit contenir des instructions CREATE TABLE."
+  ],
+  "n_exemples": 0
+ },
+ {
+  "id": "S0575",
+  "db_id": "student_transcripts_tracking",
+  "question": "Find the semester when both Master students and Bachelor students got enrolled in.",
+  "query": "SELECT DISTINCT T2.semester_id FROM Degree_Programs AS T1 JOIN Student_Enrolment AS T2 ON T1.degree_program_id = T2.degree_program_id WHERE degree_summary_name = 'Master' INTERSECT SELECT DISTINCT T2.semester_id FROM Degree_Programs AS T1 JOIN Student_Enrolment AS T2 ON T1.degree_program_id = T2.degree_program_id WHERE degree_summary_name = 'Bachelor'",
+  "difficulte": "extra",
+  "pred": "SELECT",
+  "statut": "schema_illisible",
+  "valide": false,
+  "essais": 0,
+  "temps": 0.0,
+  "erreurs": [
+   "Aucune table détectée : le schéma doit contenir des instructions CREATE TABLE."
+  ],
+  "n_exemples": 0
+ },
+ {
+  "id": "S0580",
+  "db_id": "student_transcripts_tracking",
+  "question": "What other details can you tell me about students in reverse alphabetical order?",
+  "query": "SELECT other_student_details FROM Students ORDER BY other_student_details DESC",
+  "difficulte": "easy",
+  "pred": "SELECT",
+  "statut": "schema_illisible",
+  "valide": false,
+  "essais": 0,
+  "temps": 0.0,
+  "erreurs": [
+   "Aucune table détectée : le schéma doit contenir des instructions CREATE TABLE."
+  ],
+  "n_exemples": 0
+ },
+ {
+  "id": "S0584",
+  "db_id": "student_transcripts_tracking",
+  "question": "What are the first names of the students who live in Haiti permanently or have the cell phone number 09700166582 ?",
+  "query": "select t1.first_name from students as t1 join addresses as t2 on t1.permanent_address_id = t2.address_id where t2.country = 'haiti' or t1.cell_mobile_number = '09700166582'",
+  "difficulte": "hard",
+  "pred": "SELECT",
+  "statut": "schema_illisible",
+  "valide": false,
+  "essais": 0,
+  "temps": 0.0,
+  "erreurs": [
+   "Aucune table détectée : le schéma doit contenir des instructions CREATE TABLE."
+  ],
+  "n_exemples": 0
+ },
+ {
+  "id": "S0595",
+  "db_id": "tvshow",
+  "question": "Which country has the most of TV Channels? List the country and number of TV Channels it has.",
+  "query": "SELECT Country , count(*) FROM TV_Channel GROUP BY Country ORDER BY count(*) DESC LIMIT 1;",
+  "difficulte": "hard",
+  "pred": "SELECT",
+  "statut": "schema_illisible",
+  "valide": false,
+  "essais": 0,
+  "temps": 0.0,
+  "erreurs": [
+   "Schéma illisible : Expecting ). Line 24, Col: 21.\n  hare\" text,\n\"Viewers_m\" text,\n\"Weekly_Rank\" real,\n\"Channel\" text,\nPRIMARY KEY (\"id\"),\nFOREIGN KEY (`\u001b[4mChannel\u001b[0m`) REFERENCES `TV_Channel`(`id`)\n);\nCREATE TABLE \"Ca"
+  ],
+  "n_exemples": 0
+ },
+ {
+  "id": "S0602",
+  "db_id": "tvshow",
+  "question": "What are the Package Options of the TV Channels whose series names are Sky Radio?",
+  "query": "SELECT Package_Option FROM TV_Channel WHERE series_name = \"Sky Radio\";",
+  "difficulte": "easy",
+  "pred": "SELECT",
+  "statut": "schema_illisible",
+  "valide": false,
+  "essais": 0,
+  "temps": 0.0,
+  "erreurs": [
+   "Schéma illisible : Expecting ). Line 24, Col: 21.\n  hare\" text,\n\"Viewers_m\" text,\n\"Weekly_Rank\" real,\n\"Channel\" text,\nPRIMARY KEY (\"id\"),\nFOREIGN KEY (`\u001b[4mChannel\u001b[0m`) REFERENCES `TV_Channel`(`id`)\n);\nCREATE TABLE \"Ca"
+  ],
+  "n_exemples": 0
+ },
+ {
+  "id": "S0613",
+  "db_id": "tvshow",
+  "question": "List the Episode of all TV series sorted by rating.",
+  "query": "SELECT Episode FROM TV_series ORDER BY rating",
+  "difficulte": "easy",
+  "pred": "SELECT",
+  "statut": "schema_illisible",
+  "valide": false,
+  "essais": 0,
+  "temps": 0.0,
+  "erreurs": [
+   "Schéma illisible : Expecting ). Line 24, Col: 21.\n  hare\" text,\n\"Viewers_m\" text,\n\"Weekly_Rank\" real,\n\"Channel\" text,\nPRIMARY KEY (\"id\"),\nFOREIGN KEY (`\u001b[4mChannel\u001b[0m`) REFERENCES `TV_Channel`(`id`)\n);\nCREATE TABLE \"Ca"
+  ],
+  "n_exemples": 0
+ },
+ {
+  "id": "S0638",
+  "db_id": "tvshow",
+  "question": "What is the series name and country of all TV channels that are playing cartoons directed by Ben Jones and cartoons directed by Michael Chang?",
+  "query": "SELECT T1.series_name , T1.country FROM TV_Channel AS T1 JOIN cartoon AS T2 ON T1.id = T2.Channel WHERE T2.directed_by = 'Michael Chang' INTERSECT SELECT T1.series_name , T1.country FROM TV_Channel AS T1 JOIN cartoon AS T2 ON T1.id = T2.Channel WHERE T2.directed_by = 'Ben Jones'",
+  "difficulte": "extra",
+  "pred": "SELECT",
+  "statut": "schema_illisible",
+  "valide": false,
+  "essais": 0,
+  "temps": 0.0,
+  "erreurs": [
+   "Schéma illisible : Expecting ). Line 24, Col: 21.\n  hare\" text,\n\"Viewers_m\" text,\n\"Weekly_Rank\" real,\n\"Channel\" text,\nPRIMARY KEY (\"id\"),\nFOREIGN KEY (`\u001b[4mChannel\u001b[0m`) REFERENCES `TV_Channel`(`id`)\n);\nCREATE TABLE \"Ca"
+  ],
+  "n_exemples": 0
+ },
+ {
+  "id": "S0640",
+  "db_id": "tvshow",
+  "question": "What is the pixel aspect ratio and country of origin for all TV channels that do not use English?",
+  "query": "SELECT Pixel_aspect_ratio_PAR , country FROM tv_channel WHERE LANGUAGE != 'English'",
+  "difficulte": "medium",
+  "pred": "SELECT",
+  "statut": "schema_illisible",
+  "valide": false,
+  "essais": 0,
+  "temps": 0.0,
+  "erreurs": [
+   "Schéma illisible : Expecting ). Line 24, Col: 21.\n  hare\" text,\n\"Viewers_m\" text,\n\"Weekly_Rank\" real,\n\"Channel\" text,\nPRIMARY KEY (\"id\"),\nFOREIGN KEY (`\u001b[4mChannel\u001b[0m`) REFERENCES `TV_Channel`(`id`)\n);\nCREATE TABLE \"Ca"
+  ],
+  "n_exemples": 0
+ },
+ {
+  "id": "S0648",
+  "db_id": "poker_player",
+  "question": "Count the number of poker players.",
+  "query": "SELECT count(*) FROM poker_player",
+  "difficulte": "easy",
+  "pred": "SELECT",
+  "statut": "schema_illisible",
+  "valide": false,
+  "essais": 0,
+  "temps": 0.0,
+  "erreurs": [
+   "Schéma illisible : Expecting ). Line 9, Col: 44.\n  Rank\" real,\n\"Earnings\" real,\nPRIMARY KEY (\"Poker_Player_ID\"),\nFOREIGN KEY (\"People_ID\") REFERENCES `\u001b[4mpeople\u001b[0m`(\"People_ID\")\n);\nCREATE TABLE \"people\" (\n\"People_ID\" "
+  ],
+  "n_exemples": 0
+ },
+ {
+  "id": "S0664",
+  "db_id": "poker_player",
+  "question": "What are the names of poker players, ordered ascending by the number of final tables they have made?",
+  "query": "SELECT T1.Name FROM people AS T1 JOIN poker_player AS T2 ON T1.People_ID = T2.People_ID ORDER BY T2.Final_Table_Made",
+  "difficulte": "medium",
+  "pred": "SELECT",
+  "statut": "schema_illisible",
+  "valide": false,
+  "essais": 0,
+  "temps": 0.0,
+  "erreurs": [
+   "Schéma illisible : Expecting ). Line 9, Col: 44.\n  Rank\" real,\n\"Earnings\" real,\nPRIMARY KEY (\"Poker_Player_ID\"),\nFOREIGN KEY (\"People_ID\") REFERENCES `\u001b[4mpeople\u001b[0m`(\"People_ID\")\n);\nCREATE TABLE \"people\" (\n\"People_ID\" "
+  ],
+  "n_exemples": 0
+ },
+ {
+  "id": "S0678",
+  "db_id": "poker_player",
+  "question": "Return the nationalities for which there are two or more people.",
+  "query": "SELECT Nationality FROM people GROUP BY Nationality HAVING COUNT(*) >= 2",
+  "difficulte": "easy",
+  "pred": "SELECT",
+  "statut": "schema_illisible",
+  "valide": false,
+  "essais": 0,
+  "temps": 0.0,
+  "erreurs": [
+   "Schéma illisible : Expecting ). Line 9, Col: 44.\n  Rank\" real,\n\"Earnings\" real,\nPRIMARY KEY (\"Poker_Player_ID\"),\nFOREIGN KEY (\"People_ID\") REFERENCES `\u001b[4mpeople\u001b[0m`(\"People_ID\")\n);\nCREATE TABLE \"people\" (\n\"People_ID\" "
+  ],
+  "n_exemples": 0
+ },
+ {
+  "id": "S0696",
+  "db_id": "voter_1",
+  "question": "What are the number of votes from state 'NY' or 'CA'?",
+  "query": "SELECT count(*) FROM votes WHERE state = 'NY' OR state = 'CA'",
+  "difficulte": "medium",
+  "pred": "SELECT",
+  "statut": "schema_illisible",
+  "valide": false,
+  "essais": 0,
+  "temps": 0.0,
+  "erreurs": [
+   "Aucune table détectée : le schéma doit contenir des instructions CREATE TABLE."
+  ],
+  "n_exemples": 0
+ },
+ {
+  "id": "S0709",
+  "db_id": "world_1",
+  "question": "What is the continent name which Anguilla belongs to?",
+  "query": "SELECT Continent FROM country WHERE Name = \"Anguilla\"",
+  "difficulte": "easy",
+  "pred": "SELECT",
+  "statut": "schema_illisible",
+  "valide": false,
+  "essais": 0,
+  "temps": 0.0,
+  "erreurs": [
+   "Aucune table détectée : le schéma doit contenir des instructions CREATE TABLE."
+  ],
+  "n_exemples": 0
+ },
+ {
+  "id": "S0718",
+  "db_id": "world_1",
+  "question": "What is the average expected life expectancy for countries in the region of Central Africa?",
+  "query": "SELECT avg(LifeExpectancy) FROM country WHERE Region = \"Central Africa\"",
+  "difficulte": "easy",
+  "pred": "SELECT",
+  "statut": "schema_illisible",
+  "valide": false,
+  "essais": 0,
+  "temps": 0.0,
+  "erreurs": [
+   "Aucune table détectée : le schéma doit contenir des instructions CREATE TABLE."
+  ],
+  "n_exemples": 0
+ },
+ {
+  "id": "S0752",
+  "db_id": "world_1",
+  "question": "What are the regions that use English or Dutch?",
+  "query": "SELECT DISTINCT T1.Region FROM country AS T1 JOIN countrylanguage AS T2 ON T1.Code = T2.CountryCode WHERE T2.Language = \"English\" OR T2.Language = \"Dutch\"",
+  "difficulte": "hard",
+  "pred": "SELECT",
+  "statut": "schema_illisible",
+  "valide": false,
+  "essais": 0,
+  "temps": 0.0,
+  "erreurs": [
+   "Aucune table détectée : le schéma doit contenir des instructions CREATE TABLE."
+  ],
+  "n_exemples": 0
+ },
+ {
+  "id": "S0760",
+  "db_id": "world_1",
+  "question": "Find the city with the largest population that uses English.",
+  "query": "SELECT T1.Name , T1.Population FROM city AS T1 JOIN countrylanguage AS T2 ON T1.CountryCode = T2.CountryCode WHERE T2.Language = \"English\" ORDER BY T1.Population DESC LIMIT 1",
+  "difficulte": "extra",
+  "pred": "SELECT",
+  "statut": "schema_illisible",
+  "valide": false,
+  "essais": 0,
+  "temps": 0.0,
+  "erreurs": [
+   "Aucune table détectée : le schéma doit contenir des instructions CREATE TABLE."
+  ],
+  "n_exemples": 0
+ },
+ {
+  "id": "S0764",
+  "db_id": "world_1",
+  "question": "What is average life expectancy in the countries where English is not the official language?",
+  "query": "SELECT avg(LifeExpectancy) FROM country WHERE Name NOT IN (SELECT T1.Name FROM country AS T1 JOIN countrylanguage AS T2 ON T1.Code = T2.CountryCode WHERE T2.Language = \"English\" AND T2.IsOfficial = \"T\")",
+  "difficulte": "extra",
+  "pred": "SELECT",
+  "statut": "schema_illisible",
+  "valide": false,
+  "essais": 0,
+  "temps": 0.0,
+  "erreurs": [
+   "Aucune table détectée : le schéma doit contenir des instructions CREATE TABLE."
+  ],
+  "n_exemples": 0
+ },
+ {
+  "id": "S0792",
+  "db_id": "world_1",
+  "question": "Return the country name and the numbers of languages spoken for each country that speaks at least 3 languages.",
+  "query": "SELECT COUNT(T2.Language) , T1.Name FROM country AS T1 JOIN countrylanguage AS T2 ON T1.Code = T2.CountryCode GROUP BY T1.Name HAVING COUNT(*) > 2",
+  "difficulte": "medium",
+  "pred": "SELECT",
+  "statut": "schema_illisible",
+  "valide": false,
+  "essais": 0,
+  "temps": 0.0,
+  "erreurs": [
+   "Aucune table détectée : le schéma doit contenir des instructions CREATE TABLE."
+  ],
+  "n_exemples": 0
+ },
+ {
+  "id": "S0843",
+  "db_id": "orchestra",
+  "question": "What are the names of conductors who have conducted at more than one orchestra?",
+  "query": "SELECT T1.Name FROM conductor AS T1 JOIN orchestra AS T2 ON T1.Conductor_ID = T2.Conductor_ID GROUP BY T2.Conductor_ID HAVING COUNT(*) > 1",
+  "difficulte": "medium",
+  "pred": "SELECT",
+  "statut": "schema_illisible",
+  "valide": false,
+  "essais": 0,
+  "temps": 0.0,
+  "erreurs": [
+   "Schéma illisible : Expecting ). Line 17, Col: 26.\n  xt,\n\"Year_of_Founded\" real,\n\"Major_Record_Format\" text,\nPRIMARY KEY (\"Orchestra_ID\"),\nFOREIGN KEY (`\u001b[4mConductor_ID\u001b[0m`) REFERENCES `conductor`(`Conductor_ID`)\n);\nCR"
+  ],
+  "n_exemples": 0
+ },
+ {
+  "id": "S0847",
+  "db_id": "orchestra",
+  "question": "What are the names of conductors who have conducted orchestras founded after the year 2008?",
+  "query": "SELECT T1.Name FROM conductor AS T1 JOIN orchestra AS T2 ON T1.Conductor_ID = T2.Conductor_ID WHERE Year_of_Founded > 2008",
+  "difficulte": "medium",
+  "pred": "SELECT",
+  "statut": "schema_illisible",
+  "valide": false,
+  "essais": 0,
+  "temps": 0.0,
+  "erreurs": [
+   "Schéma illisible : Expecting ). Line 17, Col: 26.\n  xt,\n\"Year_of_Founded\" real,\n\"Major_Record_Format\" text,\nPRIMARY KEY (\"Orchestra_ID\"),\nFOREIGN KEY (`\u001b[4mConductor_ID\u001b[0m`) REFERENCES `conductor`(`Conductor_ID`)\n);\nCR"
+  ],
+  "n_exemples": 0
+ },
+ {
+  "id": "S0854",
+  "db_id": "orchestra",
+  "question": "List the names of orchestras that have no performance.",
+  "query": "SELECT Orchestra FROM orchestra WHERE Orchestra_ID NOT IN (SELECT Orchestra_ID FROM performance)",
+  "difficulte": "hard",
+  "pred": "SELECT",
+  "statut": "schema_illisible",
+  "valide": false,
+  "essais": 0,
+  "temps": 0.0,
+  "erreurs": [
+   "Schéma illisible : Expecting ). Line 17, Col: 26.\n  xt,\n\"Year_of_Founded\" real,\n\"Major_Record_Format\" text,\nPRIMARY KEY (\"Orchestra_ID\"),\nFOREIGN KEY (`\u001b[4mConductor_ID\u001b[0m`) REFERENCES `conductor`(`Conductor_ID`)\n);\nCR"
+  ],
+  "n_exemples": 0
+ },
+ {
+  "id": "S0860",
+  "db_id": "orchestra",
+  "question": "Show the years in which orchestras that have given more than one performance are founded.",
+  "query": "SELECT Year_of_Founded FROM orchestra AS T1 JOIN performance AS T2 ON T1.Orchestra_ID = T2.Orchestra_ID GROUP BY T2.Orchestra_ID HAVING COUNT(*) > 1",
+  "difficulte": "medium",
+  "pred": "SELECT",
+  "statut": "schema_illisible",
+  "valide": false,
+  "essais": 0,
+  "temps": 0.0,
+  "erreurs": [
+   "Schéma illisible : Expecting ). Line 17, Col: 26.\n  xt,\n\"Year_of_Founded\" real,\n\"Major_Record_Format\" text,\nPRIMARY KEY (\"Orchestra_ID\"),\nFOREIGN KEY (`\u001b[4mConductor_ID\u001b[0m`) REFERENCES `conductor`(`Conductor_ID`)\n);\nCR"
+  ],
+  "n_exemples": 0
+ },
+ {
+  "id": "S0873",
+  "db_id": "network_1",
+  "question": "What is Kyle's id?",
+  "query": "SELECT ID FROM Highschooler WHERE name = \"Kyle\"",
+  "difficulte": "easy",
+  "pred": "SELECT ID FROM Highschooler WHERE name = 'Kyle'",
+  "statut": "valide",
+  "valide": true,
+  "essais": 1,
+  "temps": 3.356,
+  "erreurs": [],
+  "n_exemples": 0
+ },
+ {
+  "id": "S0878",
+  "db_id": "network_1",
+  "question": "Which grade has the most high schoolers?",
+  "query": "SELECT grade FROM Highschooler GROUP BY grade ORDER BY count(*) DESC LIMIT 1",
+  "difficulte": "hard",
+  "pred": "SELECT grade FROM Highschooler GROUP BY grade ORDER BY COUNT(ID) DESC LIMIT 1",
+  "statut": "valide",
+  "valide": true,
+  "essais": 1,
+  "temps": 1.198,
+  "erreurs": [],
+  "n_exemples": 0
+ },
+ {
+  "id": "S0896",
+  "db_id": "network_1",
+  "question": "Show names of all high school students who do not have any friends.",
+  "query": "SELECT name FROM Highschooler EXCEPT SELECT T2.name FROM Friend AS T1 JOIN Highschooler AS T2 ON T1.student_id = T2.id",
+  "difficulte": "hard",
+  "pred": "SELECT name FROM Highschooler WHERE ID NOT IN (SELECT student_id FROM Friend)",
+  "statut": "valide",
+  "valide": true,
+  "essais": 1,
+  "temps": 3.252,
+  "erreurs": [],
+  "n_exemples": 0
+ },
+ {
+  "id": "S0906",
+  "db_id": "network_1",
+  "question": "What is the name of the high schooler who has the greatest number of likes?",
+  "query": "SELECT T2.name FROM Likes AS T1 JOIN Highschooler AS T2 ON T1.student_id = T2.id GROUP BY T1.student_id ORDER BY count(*) DESC LIMIT 1",
+  "difficulte": "extra",
+  "pred": "SELECT T1.name FROM Highschooler AS T1 JOIN Likes AS T2 ON T1.ID = T2.liked_id GROUP BY T2.liked_id ORDER BY COUNT(*) DESC LIMIT 1",
+  "statut": "valide",
+  "valide": true,
+  "essais": 1,
+  "temps": 2.311,
+  "erreurs": [],
+  "n_exemples": 0
+ },
+ {
+  "id": "S0911",
+  "db_id": "network_1",
+  "question": "What are the names of high schoolers who have a grade of over 5 and have 2 or more friends?",
+  "query": "SELECT T2.name FROM Friend AS T1 JOIN Highschooler AS T2 ON T1.student_id = T2.id WHERE T2.grade > 5 GROUP BY T1.student_id HAVING count(*) >= 2",
+  "difficulte": "hard",
+  "pred": "SELECT T1.name FROM Highschooler AS T1 JOIN Friend AS T2 ON T1.ID = T2.student_id WHERE T1.grade > 5 GROUP BY T1.ID, T1.name HAVING COUNT(T2.friend_id) >= 2",
+  "statut": "valide",
+  "valide": true,
+  "essais": 1,
+  "temps": 1.121,
+  "erreurs": [],
+  "n_exemples": 0
+ },
+ {
+  "id": "S0912",
+  "db_id": "network_1",
+  "question": "How many likes does Kyle have?",
+  "query": "SELECT count(*) FROM Likes AS T1 JOIN Highschooler AS T2 ON T1.student_id = T2.id WHERE T2.name = \"Kyle\"",
+  "difficulte": "medium",
+  "pred": "SELECT COUNT(*) FROM Likes JOIN Highschooler ON Likes.liked_id = Highschooler.ID WHERE Highschooler.name = 'Kyle'",
+  "statut": "valide",
+  "valide": true,
+  "essais": 1,
+  "temps": 3.914,
+  "erreurs": [],
+  "n_exemples": 0
+ },
+ {
+  "id": "S0919",
+  "db_id": "dog_kennels",
+  "question": "Find the states where both owners and professionals live.",
+  "query": "SELECT state FROM Owners INTERSECT SELECT state FROM Professionals",
+  "difficulte": "hard",
+  "pred": "SELECT",
+  "statut": "schema_illisible",
+  "valide": false,
+  "essais": 0,
+  "temps": 0.0,
+  "erreurs": [
+   "Aucune table détectée : le schéma doit contenir des instructions CREATE TABLE."
+  ],
+  "n_exemples": 0
+ },
+ {
+  "id": "S0924",
+  "db_id": "dog_kennels",
+  "question": "Which dogs have not cost their owner more than 1000 for treatment ? List the dog names .",
+  "query": "select name from dogs where dog_id not in ( select dog_id from treatments group by dog_id having sum(cost_of_treatment) > 1000 )",
+  "difficulte": "hard",
+  "pred": "SELECT",
+  "statut": "schema_illisible",
+  "valide": false,
+  "essais": 0,
+  "temps": 0.0,
+  "erreurs": [
+   "Aucune table détectée : le schéma doit contenir des instructions CREATE TABLE."
+  ],
+  "n_exemples": 0
+ },
+ {
+  "id": "S0928",
+  "db_id": "dog_kennels",
+  "question": "Which professional did not operate any treatment on dogs? List the professional's id, role and email.",
+  "query": "SELECT professional_id , role_code , email_address FROM Professionals EXCEPT SELECT T1.professional_id , T1.role_code , T1.email_address FROM Professionals AS T1 JOIN Treatments AS T2 ON T1.professional_id = T2.professional_id",
+  "difficulte": "extra",
+  "pred": "SELECT",
+  "statut": "schema_illisible",
+  "valide": false,
+  "essais": 0,
+  "temps": 0.0,
+  "erreurs": [
+   "Aucune table détectée : le schéma doit contenir des instructions CREATE TABLE."
+  ],
+  "n_exemples": 0
+ },
+ {
+  "id": "S0932",
+  "db_id": "dog_kennels",
+  "question": "Which professionals have done at least two treatments? List the professional's id, role, and first name.",
+  "query": "SELECT T1.professional_id , T1.role_code , T1.first_name FROM Professionals AS T1 JOIN Treatments AS T2 ON T1.professional_id = T2.professional_id GROUP BY T1.professional_id HAVING count(*) >= 2",
+  "difficulte": "medium",
+  "pred": "SELECT",
+  "statut": "schema_illisible",
+  "valide": false,
+  "essais": 0,
+  "temps": 0.0,
+  "erreurs": [
+   "Aucune table détectée : le schéma doit contenir des instructions CREATE TABLE."
+  ],
+  "n_exemples": 0
+ },
+ {
+  "id": "S0972",
+  "db_id": "dog_kennels",
+  "question": "Which owners live in the state whose name contains the substring 'North'? List his first name, last name and email.",
+  "query": "SELECT first_name , last_name , email_address FROM Owners WHERE state LIKE '%North%'",
+  "difficulte": "medium",
+  "pred": "SELECT",
+  "statut": "schema_illisible",
+  "valide": false,
+  "essais": 0,
+  "temps": 0.0,
+  "erreurs": [
+   "Aucune table détectée : le schéma doit contenir des instructions CREATE TABLE."
+  ],
+  "n_exemples": 0
+ },
+ {
+  "id": "S0975",
+  "db_id": "dog_kennels",
+  "question": "Count the number of dogs of an age below the average.",
+  "query": "SELECT count(*) FROM Dogs WHERE age < ( SELECT avg(age) FROM Dogs )",
+  "difficulte": "hard",
+  "pred": "SELECT",
+  "statut": "schema_illisible",
+  "valide": false,
+  "essais": 0,
+  "temps": 0.0,
+  "erreurs": [
+   "Aucune table détectée : le schéma doit contenir des instructions CREATE TABLE."
+  ],
+  "n_exemples": 0
+ },
+ {
+  "id": "S0976",
+  "db_id": "dog_kennels",
+  "question": "How much does the most recent treatment cost?",
+  "query": "SELECT cost_of_treatment FROM Treatments ORDER BY date_of_treatment DESC LIMIT 1",
+  "difficulte": "medium",
+  "pred": "SELECT",
+  "statut": "schema_illisible",
+  "valide": false,
+  "essais": 0,
+  "temps": 0.0,
+  "erreurs": [
+   "Aucune table détectée : le schéma doit contenir des instructions CREATE TABLE."
+  ],
+  "n_exemples": 0
+ },
+ {
+  "id": "S0978",
+  "db_id": "dog_kennels",
+  "question": "How many dogs have not gone through any treatment?",
+  "query": "SELECT count(*) FROM Dogs WHERE dog_id NOT IN ( SELECT dog_id FROM Treatments )",
+  "difficulte": "extra",
+  "pred": "SELECT",
+  "statut": "schema_illisible",
+  "valide": false,
+  "essais": 0,
+  "temps": 0.0,
+  "erreurs": [
+   "Aucune table détectée : le schéma doit contenir des instructions CREATE TABLE."
+  ],
+  "n_exemples": 0
+ },
+ {
+  "id": "S0982",
+  "db_id": "dog_kennels",
+  "question": "How many professionals did not operate any treatment on dogs?",
+  "query": "SELECT count(*) FROM Professionals WHERE professional_id NOT IN ( SELECT professional_id FROM Treatments )",
+  "difficulte": "extra",
+  "pred": "SELECT",
+  "statut": "schema_illisible",
+  "valide": false,
+  "essais": 0,
+  "temps": 0.0,
+  "erreurs": [
+   "Aucune table détectée : le schéma doit contenir des instructions CREATE TABLE."
+  ],
+  "n_exemples": 0
+ },
+ {
+  "id": "S1003",
+  "db_id": "singer",
+  "question": "What are the names of singers ordered by ascending net worth?",
+  "query": "SELECT Name FROM singer ORDER BY Net_Worth_Millions ASC",
+  "difficulte": "easy",
+  "pred": "SELECT",
+  "statut": "schema_illisible",
+  "valide": false,
+  "essais": 0,
+  "temps": 0.0,
+  "erreurs": [
+   "Schéma illisible : Expecting ). Line 16, Col: 44.\n  ales\" real,\n\"Highest_Position\" real,\nPRIMARY KEY (\"Song_ID\"),\nFOREIGN KEY (\"Singer_ID\") REFERENCES `\u001b[4msinger\u001b[0m`(\"Singer_ID\")\n);"
+  ],
+  "n_exemples": 0
+ },
+ {
+  "id": "S1006",
+  "db_id": "singer",
+  "question": "List the name of singers whose citizenship is not \"France\".",
+  "query": "SELECT Name FROM singer WHERE Citizenship != \"France\"",
+  "difficulte": "easy",
+  "pred": "SELECT",
+  "statut": "schema_illisible",
+  "valide": false,
+  "essais": 0,
+  "temps": 0.0,
+  "erreurs": [
+   "Schéma illisible : Expecting ). Line 16, Col: 44.\n  ales\" real,\n\"Highest_Position\" real,\nPRIMARY KEY (\"Song_ID\"),\nFOREIGN KEY (\"Singer_ID\") REFERENCES `\u001b[4msinger\u001b[0m`(\"Singer_ID\")\n);"
+  ],
+  "n_exemples": 0
+ },
+ {
+  "id": "S1032",
+  "db_id": "real_estate_properties",
+  "question": "Show the property type descriptions of properties belonging to that code.",
+  "query": "SELECT T2.property_type_description FROM Properties AS T1 JOIN Ref_Property_Types AS T2 ON T1.property_type_code = T2.property_type_code GROUP BY T1.property_type_code",
+  "difficulte": "medium",
+  "pred": "SELECT",
+  "statut": "schema_illisible",
+  "valide": false,
+  "essais": 0,
+  "temps": 0.0,
+  "erreurs": [
+   "Aucune table détectée : le schéma doit contenir des instructions CREATE TABLE."
+  ],
+  "n_exemples": 0
+ }
+]

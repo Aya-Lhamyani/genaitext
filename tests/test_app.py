@@ -1,4 +1,4 @@
-"""Test de l'interface Streamlit branchée sur l'API FastAPI (TestClient), avec faux modèle et faux transformer."""
+"""Test de l'interface Streamlit (détection automatique de l'intention) branchée sur l'API FastAPI (TestClient)."""
 import json
 import re
 import zlib
@@ -18,6 +18,7 @@ APP = str(RACINE / "app.py")
 
 
 class FauxLLM(LLMClient):
+    """Ne renvoie jamais de JSON d'intention : le routeur bascule alors sur ses règles (plan B)."""
     def complete(self, system, messages, max_tokens=4096):
         if "EXTRAITS DE COURS" in system:
             return LLMResponse("Un JOIN relie deux tables [1].", 0.01, "faux")
@@ -65,7 +66,13 @@ def lancer(monkeypatch, base_exemples=None):
     return at
 
 
-def test_mode_sql(monkeypatch):
+def test_plus_de_choix_de_mode(monkeypatch):
+    at = lancer(monkeypatch)
+    assert len(at.sidebar.radio) == 0       # plus aucun choix de mode ni de type de document
+    assert len(at.sidebar.selectbox) == 1   # seulement le dialecte
+
+
+def test_question_sql(monkeypatch):
     at = lancer(monkeypatch)
     at.chat_input[0].set_value("Which city has the most customers?").run()
     assert not at.exception
@@ -73,9 +80,15 @@ def test_mode_sql(monkeypatch):
     assert any("Verified query" in s.value for s in at.success)  # question en anglais -> réponse en anglais
 
 
+def test_question_d_explication(monkeypatch):
+    at = lancer(monkeypatch)
+    at.chat_input[0].set_value("Explique-moi comment faire une jointure").run()
+    assert not at.exception
+    assert any("JOIN relie" in m.value for m in at.markdown)
+
+
 def test_langue_suit_la_question(monkeypatch):
     at = lancer(monkeypatch)
-    assert len(at.sidebar.selectbox) == 1  # plus de choix de langue : il reste seulement le dialecte
     at.chat_input[0].set_value("Which city has the most customers?").run()
     at.chat_input[0].set_value("Quelle ville a le plus de clients ?").run()
     assert not at.exception
@@ -86,23 +99,17 @@ def test_langue_suit_la_question(monkeypatch):
 def test_mots_courts_gardent_la_langue_precedente(monkeypatch):
     at = lancer(monkeypatch)
     at.chat_input[0].set_value("Which city has the most customers?").run()
-    at.sidebar.radio[0].set_value("learn").run()
-    at.chat_input[0].set_value("jointure").run()  # un mot français, mais la conversation est en anglais
+    at.chat_input[0].set_value("explique jointure").run()  # 2 mots français, mais la conversation est en anglais
     assert not at.exception
-    assert sum(c.value.endswith("· en") for c in at.caption) == 2
+    assert sum("🌐 en" in c.value for c in at.caption) == 2
 
 
-def test_mode_apprendre(monkeypatch):
+def test_schema_vide_ne_plante_pas(monkeypatch, tmp_path):
+    # le schéma d'exemple du backend est vide : l'interface doit afficher un message, sans planter
+    (tmp_path / "data").mkdir()
+    (tmp_path / "data" / "retail_schema.sql").write_text("", encoding="utf-8")
+    monkeypatch.setattr(main, "RACINE", tmp_path)
     at = lancer(monkeypatch)
-    at.sidebar.radio[0].set_value("learn").run()
-    at.chat_input[0].set_value("Comment faire une jointure ?").run()
-    assert not at.exception
-    assert any("JOIN relie" in m.value for m in at.markdown)
-
-
-def test_schema_vide_ne_plante_pas(monkeypatch):
-    at = lancer(monkeypatch)
-    at.sidebar.radio[1].set_value("perso").run()
     assert not at.exception
     assert any("schéma" in i.value.lower() for i in at.info)
 
@@ -121,4 +128,4 @@ def test_exemples_similaires_affiches(monkeypatch, tmp_path):
 
 def test_base_exemples_vide_desactive_la_case(monkeypatch):
     at = lancer(monkeypatch)
-    assert at.sidebar.checkbox[0].disabled
+    assert at.sidebar.toggle[0].disabled
