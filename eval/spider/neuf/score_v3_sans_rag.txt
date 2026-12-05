@@ -1,0 +1,17 @@
+Prompt v3, sans RAG
+
+Correctes (résultats exécutés) : 73/100
+  easy    22/25
+  medium  20/25
+  hard    19/25
+  extra   12/25
+Types d'erreurs :
+   14  nombre de lignes différent
+    9  valeurs différentes
+    4  nombre de colonnes différent
+
+Script officiel de Spider :
+easy                 medium               hard                 extra                all                 
+count                25                   25                   25                   25                   100                 
+=====================   EXECUTION ACCURACY     =====================
+execution            0.760                0.600                0.680                0.360                0.600

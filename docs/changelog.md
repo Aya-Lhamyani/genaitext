@@ -7,3 +7,10 @@ des valeurs d'exemple ; affichage des hypothèses.
 Ajout d'une base vectorielle ChromaDB de 3 000 exemples (gretelai/synthetic_text_to_sql, Apache 2.0).
 Les 3 exemples les plus proches de la question sont ajoutés au prompt, avec la consigne de ne pas
 utiliser leurs tables. Une case à cocher permet de comparer avec et sans exemples (test A/B, étape 11).
+## Prompt v3 -> v4
+- Cause : analyse des erreurs sur 100 questions Spider (15 échecs avec RAG, dont 4 vraies fautes de l'assistant).
+- Ajouts : joindre uniquement les tables nécessaires et n'ajouter aucune condition non demandée ;
+  un total ne donne qu'une ligne, GROUP BY seulement pour « par » / « pour chaque » ; comparaison de texte insensible à la casse.
+- Mesure : sur 100 nouvelles questions Spider jamais vues, v3 contre v4 (voir eval/spider/resultats).
+- Mesure : 100 questions Spider jamais utilisées pour régler le prompt, sans RAG. Comparaison des résultats exécutés : v3 73/100, v4 77/100.
+  Script officiel : v3 60 %, v4 66 %. Écart modeste, gain surtout sur les niveaux medium et hard, aucun gain sur extra.
