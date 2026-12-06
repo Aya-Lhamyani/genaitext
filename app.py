@@ -619,6 +619,26 @@ def afficher_fiche(r, T):
     pied(r, T)
 
 
+def bloc_avis(i: int):
+    """Sous chaque réponse : un avis 👍 / 👎 avec un commentaire facultatif, enregistré par l'API."""
+    donnes = st.session_state.setdefault("avis_donnes", {})
+    if i in donnes:
+        st.caption("🙏 Merci pour votre retour.")
+        return
+    with st.popover("💬 Donner un avis"):
+        choix = st.radio("Cette réponse était…", ["👍 utile", "👎 à améliorer"], index=None, key=f"avis_choix_{i}")
+        commentaire = st.text_area("Commentaire (facultatif)", key=f"avis_texte_{i}", max_chars=500)
+        if st.button("Envoyer", key=f"avis_envoi_{i}", disabled=choix is None):
+            try:
+                appel("POST", "/feedback", timeout=10, json={
+                    "session_id": SID, "index": i, "commentaire": commentaire,
+                    "avis": "pouce_haut" if choix.startswith("👍") else "pouce_bas"})
+                donnes[i] = choix
+                st.rerun()
+            except ErreurAPI as e:
+                st.error(str(e))
+
+
 RENDU = {"sql": afficher_sql, "learn": afficher_cours, "fiche": afficher_fiche}
 
 st.set_page_config(page_title=NOM, page_icon="🗄️", layout="centered",
@@ -730,6 +750,7 @@ with st.sidebar:
             appel("DELETE", f"/history/{SID}", timeout=10)
             st.session_state.pop("derniere_langue", None)
             st.session_state["spider_cmp"] = {}
+            st.session_state["avis_donnes"] = {}
             st.session_state.pop("spider_nouveau", None)
         except ErreurAPI as e:
             st.error(str(e))
@@ -748,7 +769,8 @@ if question:
     if spider_actif:
         langue = "en"   # les questions de l'échantillon Spider sont en anglais
     charge = {"question": question, "ddl": ddl, "dialecte": "sqlite" if source == "spider" else dialecte,
-              "langue": langue, "avec_exemples": bool(avec_exemples), "session_id": SID}
+              "langue": langue, "avec_exemples": bool(avec_exemples), "session_id": SID,
+              "avec_contexte": not spider_actif}
     try:
         with st.spinner(T["attente"]):
             reponse = appel("POST", "/ask", json=charge).json()
@@ -816,6 +838,9 @@ for i, h in enumerate(historique):
         if i in comparaisons:
             st.divider()
             afficher_comparaison(comparaisons[i])
+        if h["reponse"].get("contexte_utilise"):
+            st.caption(f"🧠 {h['reponse']['contexte_utilise']} échange(s) précédent(s) pris en compte")
+        bloc_avis(i)
 
 if historique:
     st.session_state.derniere_langue = historique[-1]["reponse"].get("langue")

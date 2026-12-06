@@ -3,10 +3,13 @@
 Lancement : python -m uvicorn api.main:app --port 8000
 Documentation interactive : http://127.0.0.1:8000/docs
 """
+import hashlib
+import json
 import os
 import threading
 from contextlib import asynccontextmanager
 from dataclasses import asdict
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Literal, Optional
 
@@ -87,7 +90,7 @@ async def lifespan(app):
     yield
 
 
-app = FastAPI(title="Assistant SQL - API", version="1.2", lifespan=lifespan)
+app = FastAPI(title="Assistant SQL - API", version="1.3", lifespan=lifespan)
 
 # ---------- Historique des sessions (en mémoire) ----------
 HISTORIQUE: dict = {}
@@ -131,7 +134,15 @@ class AskRequest(BaseModel):
     dialecte: str = "sqlite"
     langue: Optional[Literal["fr", "en"]] = None
     avec_exemples: bool = True
+    avec_contexte: bool = True
     session_id: Optional[str] = None
+
+
+class FeedbackRequest(BaseModel):
+    session_id: str = Field(min_length=1, max_length=100)
+    index: int = Field(ge=0)
+    avis: Literal["pouce_haut", "pouce_bas"]
+    commentaire: str = Field(default="", max_length=1000)
 
 
 # ---------- Outils ----------
@@ -151,10 +162,28 @@ def _reponse_cours(rep) -> dict:
     }
 
 
-def _executer_sql(llm, ddl: str, dialecte: str, question: str, langue, avec_exemples: bool) -> dict:
+def _executer_sql(llm, ddl: str, dialecte: str, question: str, langue, avec_exemples: bool, contexte=None) -> dict:
     base_ex = get_base_exemples() if (avec_exemples and exemples_disponibles()) else None
-    rep = TextToSQL(llm, ddl, dialecte, base_exemples=base_ex).ask(question, langue)
+    rep = TextToSQL(llm, ddl, dialecte, base_exemples=base_ex).ask(question, langue, contexte)
     return _reponse_sql(rep)
+
+
+# ---------- Avis des utilisateurs (remontée des problèmes) ----------
+FICHIER_AVIS = Path(os.environ.get("AVIS_FILE", RACINE / "data" / "avis.jsonl"))
+_VERROU_AVIS = threading.Lock()
+
+
+def _contexte_sql(session_id, empreinte: str, n: int = 3) -> list:
+    """Derniers échanges SQL de la session sur le même schéma : (question, requête), pour les questions de suivi."""
+    if not session_id:
+        return []
+    with _VERROU_HISTORIQUE:
+        historique = list(HISTORIQUE.get(session_id, []))
+    echanges = [(h["question"], h["reponse"]["sql"]) for h in historique
+                if h["mode"] == "sql" and h["reponse"].get("sql")
+                and not h["reponse"].get("needs_clarification")
+                and h["reponse"].get("empreinte_schema") == empreinte]
+    return echanges[-n:]
 
 
 def _executer_cours(llm, ddl: str, dialecte: str, question: str, langue) -> dict:
@@ -255,12 +284,15 @@ def creer_fiche(req: FicheRequest):
 
 @app.post("/ask")
 def ask(req: AskRequest):
-    """Mode automatique : l'assistant détecte s'il faut générer du SQL, expliquer une notion ou produire une fiche."""
+    """Mode automatique : l'assistant détecte s'il faut générer du SQL, expliquer une notion ou produire une fiche.
+    Pour le SQL, les derniers échanges de la conversation servent de contexte aux questions de suivi."""
     _verifier_dialecte(req.dialecte)
     question = req.question.strip()
     if not question:
         raise HTTPException(422, "La question est vide.")
     schema = _verifier_schema(req.ddl)
+    empreinte = hashlib.sha1(req.ddl.encode("utf-8")).hexdigest()[:10]
+    contexte = _contexte_sql(req.session_id, empreinte) if req.avec_contexte else []
 
     try:
         llm = get_llm()
@@ -270,16 +302,37 @@ def ask(req: AskRequest):
         elif choix.intention == "learn":
             data = _executer_cours(llm, req.ddl, req.dialecte, question, req.langue)
         else:
-            data = _executer_sql(llm, req.ddl, req.dialecte, question, req.langue, req.avec_exemples)
+            data = _executer_sql(llm, req.ddl, req.dialecte, question, req.langue, req.avec_exemples, contexte)
     except Exception as e:
         raise _erreur_modele(e) from e
 
     data["auto"] = True                          # l'interface affiche « mode détecté automatiquement »
     data["intention_source"] = choix.source      # "llm" ou "regles" (utile pour l'évaluation)
     data["latency_s"] = data.get("latency_s", 0.0) + choix.latency_s
+    data["empreinte_schema"] = empreinte
+    data["contexte_utilise"] = len(contexte) if choix.intention == "sql" else 0
     if req.session_id:
         _ajouter_historique(req.session_id, data["mode"], question, data)
     return data
+
+
+@app.post("/feedback")
+def enregistrer_avis(req: FeedbackRequest):
+    """Enregistre le 👍 / 👎 (et un commentaire facultatif) donné sur une réponse de la session."""
+    with _VERROU_HISTORIQUE:
+        historique = list(HISTORIQUE.get(req.session_id, []))
+    if req.index >= len(historique):
+        raise HTTPException(404, "Réponse introuvable dans cette session.")
+    h = historique[req.index]
+    ligne = {"date": datetime.now(timezone.utc).isoformat(timespec="seconds"), "session_id": req.session_id,
+             "mode": h["mode"], "question": h["question"], "sql": h["reponse"].get("sql", ""),
+             "valide": h["reponse"].get("valid"), "langue": h["reponse"].get("langue"),
+             "avis": req.avis, "commentaire": req.commentaire.strip()}
+    with _VERROU_AVIS:
+        FICHIER_AVIS.parent.mkdir(parents=True, exist_ok=True)
+        with open(FICHIER_AVIS, "a", encoding="utf-8") as f:
+            f.write(json.dumps(ligne, ensure_ascii=False) + "\n")
+    return {"enregistre": True}
 
 
 @app.get("/history/{session_id}")

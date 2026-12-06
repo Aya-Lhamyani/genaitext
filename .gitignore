@@ -5,3 +5,4 @@ __pycache__/
 .streamlit/secrets.toml
 data/spider/
 data/spider_zip/
+data/avis.jsonl

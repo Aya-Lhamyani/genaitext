@@ -66,15 +66,24 @@ class TextToSQL:
         self.base_exemples = base_exemples  # base vectorielle d'exemples (facultative)
         self.k_exemples = k_exemples
 
-    def ask(self, question: str, langue: str | None = None) -> SQLAnswer:
-        """langue : 'fr' ou 'en'. Si absente, elle est détectée à partir de la question."""
+    def ask(self, question: str, langue: str | None = None, contexte: list | None = None) -> SQLAnswer:
+        """langue : 'fr' ou 'en'. Si absente, elle est détectée à partir de la question.
+        contexte : derniers échanges SQL de la conversation, liste de (question, requête), pour les questions de suivi."""
         ans = SQLAnswer()
         ans.langue = langue if langue in LANGUES else detecter_langue(question)
         nom_langue = LANGUES[ans.langue]
         ans.exemples = self.base_exemples.chercher(question, self.k_exemples) if self.base_exemples else []
         system = SYSTEM_SQL.format(dialect=DIALECTS[self.dialect], schema=self.schema_prompt, langue=nom_langue,
                                    exemples=formater_exemples(ans.exemples))
-        messages = [{"role": "user", "content": question}]
+        contenu = question
+        if contexte:  # questions de suivi : on joint les derniers échanges SQL de la conversation
+            echanges = "\n".join(f"- Question : {q}\n  SQL : {s}" for q, s in contexte)
+            contenu = ("CONTEXTE DE LA CONVERSATION (échanges précédents, du plus ancien au plus récent) :\n"
+                       f"{echanges}\n\nNOUVELLE QUESTION : {question}\n\n"
+                       "Si la nouvelle question complète ou modifie une question précédente (par exemple « et seulement… », "
+                       "« pareil mais par… », « les mêmes avec… »), pars de la requête précédente concernée. "
+                       "Sinon, ignore le contexte.")
+        messages = [{"role": "user", "content": contenu}]
 
         for essai in range(1, MAX_CORRECTIONS + 2):
             ans.attempts = essai
