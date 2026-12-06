@@ -14,3 +14,6 @@ utiliser leurs tables. Une case à cocher permet de comparer avec et sans exempl
 - Mesure : sur 100 nouvelles questions Spider jamais vues, v3 contre v4 (voir eval/spider/resultats).
 - Mesure : 100 questions Spider jamais utilisées pour régler le prompt, sans RAG. Comparaison des résultats exécutés : v3 73/100, v4 77/100.
   Script officiel : v3 60 %, v4 66 %. Écart modeste, gain surtout sur les niveaux medium et hard, aucun gain sur extra.
+
+  - Mesure : 100 questions Spider jamais utilisées pour régler le prompt. Résultats exécutés : v3 73/100, v4 77/100, v4 avec RAG 78/100.
+  Script officiel : 60 %, 66 %, 57 %. Le RAG n'a pas d'effet mesurable.
