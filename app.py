@@ -676,10 +676,15 @@ with st.sidebar:
 
     st.divider()
     st.markdown(f"### {T['schema']}")
-    sources = ["ex", "perso"] + (["spider"] if SPIDER_OK else [])
-    if hasattr(st, "segmented_control"):
-        source = st.segmented_control(T["schema"], sources, default="ex",
-                                      format_func=lambda s: T[s + "_court"], label_visibility="collapsed") or "ex"
+    AFFICHER_BOUTIQUE = False   # True pour réafficher l'onglet Boutique
+    AFFICHER_SPIDER = False     # True pour réafficher l'onglet Spider
+    sources = (["ex"] if AFFICHER_BOUTIQUE else []) + ["perso"] \
+        + (["spider"] if (SPIDER_OK and AFFICHER_SPIDER) else [])
+    if len(sources) == 1:       # un seul schéma : pas besoin de sélecteur
+        source = sources[0]
+    elif hasattr(st, "segmented_control"):
+        source = st.segmented_control(T["schema"], sources, default=sources[0],
+                                      format_func=lambda s: T[s + "_court"], label_visibility="collapsed") or sources[0]
     else:  # anciennes versions de Streamlit
         source = st.radio(T["schema"], sources, format_func=lambda s: T[s + "_court"],
                           horizontal=True, label_visibility="collapsed")
