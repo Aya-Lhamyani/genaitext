@@ -13,10 +13,12 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Literal, Optional
 
-from fastapi import FastAPI, HTTPException, Query
+from fastapi import FastAPI, Header, HTTPException, Query
 from fastapi.responses import PlainTextResponse, Response
 from pydantic import BaseModel, Field
 
+from core import stockage
+from core import comptes
 from core.apprentissage import Enseignant
 from core.exemples import BaseExemples
 from core.export import construire_blocs, en_markdown, en_pdf
@@ -91,18 +93,27 @@ async def lifespan(app):
     yield
 
 
-app = FastAPI(title="Assistant SQL - API", version="1.4", lifespan=lifespan)
+app = FastAPI(title="Assistant SQL - API", version="1.5", lifespan=lifespan)
 
-# ---------- Historique des sessions (en mémoire) ----------
+# ---------- Historique des sessions (en mémoire + sauvegarde SQLite) ----------
 HISTORIQUE: dict = {}
 _VERROU_HISTORIQUE = threading.Lock()
 
 
+def _session(session_id: str) -> list:
+    """Liste des échanges d'une session ; relue depuis SQLite si elle n'est pas en mémoire.
+    À appeler avec _VERROU_HISTORIQUE déjà pris."""
+    if session_id not in HISTORIQUE:
+        HISTORIQUE[session_id] = stockage.charger(session_id)
+    return HISTORIQUE[session_id]
+
+
 def _ajouter_historique(session_id: str, mode: str, question: str, reponse: dict) -> None:
     with _VERROU_HISTORIQUE:
-        liste = HISTORIQUE.setdefault(session_id, [])
+        liste = _session(session_id)
         liste.append({"mode": mode, "question": question, "reponse": reponse})
         del liste[:-MAX_HISTORIQUE]
+        stockage.sauver(session_id, liste[-1])
 
 
 # ---------- Modèles de requêtes ----------
@@ -138,6 +149,10 @@ class AskRequest(BaseModel):
     avec_contexte: bool = True
     session_id: Optional[str] = None
 
+
+class CompteRequest(BaseModel):
+    pseudo: str = Field(min_length=1, max_length=40)
+    mot_de_passe: str = Field(min_length=1, max_length=200)
 
 class FeedbackRequest(BaseModel):
     session_id: str = Field(min_length=1, max_length=100)
@@ -179,7 +194,7 @@ def _contexte_sql(session_id, empreinte: str, n: int = 3) -> list:
     if not session_id:
         return []
     with _VERROU_HISTORIQUE:
-        historique = list(HISTORIQUE.get(session_id, []))
+        historique = list(_session(session_id))
     echanges = [(h["question"], h["reponse"]["sql"]) for h in historique
                 if h["mode"] == "sql" and h["reponse"].get("sql")
                 and not h["reponse"].get("needs_clarification")
@@ -343,7 +358,7 @@ def ask(req: AskRequest):
 def enregistrer_avis(req: FeedbackRequest):
     """Enregistre le 👍 / 👎 (et un commentaire facultatif) donné sur une réponse de la session."""
     with _VERROU_HISTORIQUE:
-        historique = list(HISTORIQUE.get(req.session_id, []))
+        historique = list(_session(req.session_id))
     if req.index >= len(historique):
         raise HTTPException(404, "Réponse introuvable dans cette session.")
     h = historique[req.index]
@@ -361,15 +376,41 @@ def enregistrer_avis(req: FeedbackRequest):
 @app.get("/history/{session_id}")
 def lire_historique(session_id: str):
     with _VERROU_HISTORIQUE:
-        return list(HISTORIQUE.get(session_id, []))
+        return list(_session(session_id))
 
 
 @app.delete("/history/{session_id}")
 def effacer_historique(session_id: str):
     with _VERROU_HISTORIQUE:
-        n = len(HISTORIQUE.pop(session_id, []))
+        n = len(_session(session_id))
+        HISTORIQUE.pop(session_id, None)
+        stockage.supprimer(session_id)
     return {"supprime": n}
 
+
+@app.post("/auth/register")
+def creer_compte(req: CompteRequest):
+    try:
+        pseudo = comptes.creer(req.pseudo, req.mot_de_passe)
+    except ValueError as e:
+        raise HTTPException(422, str(e))
+    return {"pseudo": pseudo, "token": comptes.ouvrir_session(pseudo)}
+
+
+@app.post("/auth/login")
+def connexion(req: CompteRequest):
+    if not comptes.verifier(req.pseudo, req.mot_de_passe):
+        raise HTTPException(401, "Pseudo ou mot de passe incorrect.")
+    pseudo = req.pseudo.strip().lower()
+    return {"pseudo": pseudo, "token": comptes.ouvrir_session(pseudo)}
+
+
+@app.get("/conversations/{pseudo}")
+def lister_conversations(pseudo: str, x_token: Optional[str] = Header(None)):
+    """Liste des conversations d'un compte : réservée à son propriétaire connecté."""
+    if comptes.pseudo_du_token(x_token) != pseudo.lower():
+        raise HTTPException(401, "Connexion requise.")
+    return stockage.lister(pseudo.lower())
 
 @app.get("/export/{session_id}")
 def exporter(
@@ -379,7 +420,7 @@ def exporter(
 ):
     """Exporte la session (contenu=tout) ou seulement les résumés et fiches (contenu=fiches), en Markdown ou en PDF."""
     with _VERROU_HISTORIQUE:
-        historique = list(HISTORIQUE.get(session_id, []))
+        historique = list(_session(session_id))
     blocs = construire_blocs(historique, contenu)
     if not blocs:
         raise HTTPException(404, "Aucun résumé ni aucune fiche dans cette session." if contenu == "fiches"
