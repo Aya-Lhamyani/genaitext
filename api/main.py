@@ -22,6 +22,7 @@ from core.exemples import BaseExemples
 from core.export import construire_blocs, en_markdown, en_pdf
 from core.fiches import GenerateurFiches
 from core.generator import DIALECTS, TextToSQL
+from core.langue import LANGUES, detecter_langue
 from core.llm import MODELE_PAR_DEFAUT, QuotaError, get_client
 from core.rag import BaseConnaissances, EmbedderTransformer, charger_cours
 from core.routeur import detecter_intention
@@ -90,7 +91,7 @@ async def lifespan(app):
     yield
 
 
-app = FastAPI(title="Assistant SQL - API", version="1.3", lifespan=lifespan)
+app = FastAPI(title="Assistant SQL - API", version="1.4", lifespan=lifespan)
 
 # ---------- Historique des sessions (en mémoire) ----------
 HISTORIQUE: dict = {}
@@ -198,6 +199,25 @@ def _executer_fiche(llm, ddl: str, dialecte: str, notion: str, type_document: st
     return data
 
 
+MESSAGES_HORS_SUJET = {
+    "fr": ("Je suis un assistant SQL : je peux écrire une requête sur votre schéma, expliquer une notion SQL "
+           "ou préparer une fiche de révision. Cette demande sort de ce cadre. Essayez par exemple : "
+           "« Combien de clients y a-t-il par ville ? » ou « Explique la différence entre WHERE et HAVING »."),
+    "en": ("I am a SQL assistant: I can write a query on your schema, explain a SQL concept or prepare a revision sheet. "
+           "This request is outside that scope. For example, try: “How many customers are there per city?” "
+           "or “Explain the difference between WHERE and HAVING”."),
+}
+
+
+def _reponse_hors_sujet(question: str, langue) -> dict:
+    """Réponse courte à une demande sans rapport avec SQL, sans appeler le modèle une seconde fois."""
+    code = langue if langue in LANGUES else detecter_langue(question)
+    if code not in MESSAGES_HORS_SUJET:
+        code = "fr"
+    return {"mode": "learn", "texte": MESSAGES_HORS_SUJET[code], "sources": [], "langue": code,
+            "latency_s": 0.0, "hors_sujet": True}
+
+
 def _erreur_modele(e: Exception) -> HTTPException:
     if isinstance(e, QuotaError):
         return HTTPException(503, "Quota du modèle atteint : réessayez dans quelques instants ou changez de modèle (variable LLM_MODEL).")
@@ -284,7 +304,8 @@ def creer_fiche(req: FicheRequest):
 
 @app.post("/ask")
 def ask(req: AskRequest):
-    """Mode automatique : l'assistant détecte s'il faut générer du SQL, expliquer une notion ou produire une fiche.
+    """Mode automatique : l'assistant détecte s'il faut générer du SQL, expliquer une notion, produire une fiche
+    ou répondre poliment qu'une demande est hors sujet.
     Pour le SQL, les derniers échanges de la conversation servent de contexte aux questions de suivi."""
     _verifier_dialecte(req.dialecte)
     question = req.question.strip()
@@ -297,7 +318,9 @@ def ask(req: AskRequest):
     try:
         llm = get_llm()
         choix = detecter_intention(llm, question, schema.to_prompt())
-        if choix.intention == "fiche":
+        if choix.intention == "hors_sujet":
+            data = _reponse_hors_sujet(question, req.langue)
+        elif choix.intention == "fiche":
             data = _executer_fiche(llm, req.ddl, req.dialecte, choix.notion or question, choix.type_document, req.langue)
         elif choix.intention == "learn":
             data = _executer_cours(llm, req.ddl, req.dialecte, question, req.langue)

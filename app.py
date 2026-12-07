@@ -580,10 +580,12 @@ def afficher_sql(r, T):
 
 def afficher_cours(r, T):
     st.markdown(r.get("texte", ""))
-    with st.expander(f"📚 {T['sources']}"):
-        for i, s in enumerate(r.get("sources", []), 1):
-            st.markdown(f"**[{i}] {s['titre']}** (score {s['score']:.2f})")
-    pied(r, T)
+    if r.get("sources"):
+        with st.expander(f"📚 {T['sources']}"):
+            for i, s in enumerate(r["sources"], 1):
+                st.markdown(f"**[{i}] {s['titre']}** (score {s['score']:.2f})")
+    if not r.get("hors_sujet"):
+        pied(r, T)
 
 
 def afficher_fiche(r, T):
@@ -756,7 +758,7 @@ with st.sidebar:
             st.error(str(e))
 
 # ---------- Nouvelle question : le backend détecte l'intention et la langue ----------
-question = st.chat_input(PLACEHOLDER) or st.session_state.pop("pending", None)
+question = st.chat_input(PLACEHOLDER, max_chars=2000) or st.session_state.pop("pending", None)
 spider_actif = False
 if declencher and spider_q is not None:   # le bouton Spider prime sur le reste
     question = spider_q["question"]
@@ -829,8 +831,12 @@ for i, h in enumerate(historique):
         TH = TEXTES.get(h["reponse"].get("langue"), T)
         if h["reponse"].get("auto"):
             mode = h["mode"]
+            if h["reponse"].get("hors_sujet"):
+                etiquette = "Off-topic" if h["reponse"].get("langue") == "en" else "Hors sujet"
+            else:
+                etiquette = TH["mode_" + mode]
             st.markdown(
-                f'<span class="badge badge-{mode}">{TH["mode_" + mode]}</span>'
+                f'<span class="badge badge-{mode}">{etiquette}</span>'
                 f'<span class="auto">{TH["detecte"]}</span>',
                 unsafe_allow_html=True,
             )
@@ -839,7 +845,8 @@ for i, h in enumerate(historique):
             st.divider()
             afficher_comparaison(comparaisons[i])
         if h["reponse"].get("contexte_utilise"):
-            st.caption(f"🧠 {h['reponse']['contexte_utilise']} échange(s) précédent(s) pris en compte")
+            st.caption(f"🧠 Contexte disponible : {h['reponse']['contexte_utilise']} échange(s) précédent(s), "
+                       "utilisé si la question en est la suite")
         bloc_avis(i)
 
 if historique:
