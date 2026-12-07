@@ -1,7 +1,9 @@
 """Interface web du chatbot SQL (Streamlit). Elle ne contient aucune logique métier : tout passe par l'API FastAPI.
 L'utilisateur n'a aucun mode à choisir : l'assistant détecte d'après la question s'il faut produire une requête SQL,
 une explication ou une fiche de révision, et il répond dans la langue de la question (français ou anglais).
-Un 3e schéma, « Spider », permet de tester l'assistant sur le jeu de référence Spider (si data/spider est présent).
+Les jeux de données « Boutique » et « Spider » restent fonctionnels mais sont cachés dans l'interface :
+- sans schéma collé, le schéma Boutique est utilisé en arrière-plan ;
+- en ajoutant ?dev=1 à l'adresse, les onglets Boutique / Mon schéma / Spider réapparaissent (mode test).
 
 1) Backend  : python -m uvicorn api.main:app --port 8000
 2) Frontend : python -m streamlit run app.py
@@ -28,6 +30,9 @@ API_URL = os.environ.get("API_URL", "http://127.0.0.1:8000").rstrip("/")
 # >>> Pour changer le nom de l'application, modifiez uniquement cette ligne <<<
 NOM = "SQLens"
 
+# Mode test : ajouter ?dev=1 à l'adresse pour afficher les onglets Boutique / Mon schéma / Spider
+DEV = st.query_params.get("dev") == "1"
+
 # ---------- Test Spider (facultatif : absent si les données ne sont pas sur la machine) ----------
 SPIDER_ECHANTILLON = RACINE / "eval" / "spider" / "echantillon.json"
 SPIDER_BASES = RACINE / "data" / "spider" / "database"
@@ -47,6 +52,7 @@ TEXTES = {
         "dialecte": "Dialecte SQL", "limite_dialecte": "Pour ce dialecte, les tables et colonnes sont vérifiées, mais pas la syntaxe complète.",
         "schema": "Schéma de la base", "ex_court": "🛍️ Boutique", "perso_court": "✏️ Mon schéma", "spider_court": "🕷️ Spider",
         "coller": "Collez vos instructions CREATE TABLE", "vide": "Collez votre schéma dans le menu de gauche pour commencer.",
+        "schema_defaut": "Aucun schéma collé : un schéma d'exemple est utilisé.",
         "tuile_tables": "Tables", "tuile_colonnes": "Colonnes", "tuile_relations": "Relations",
         "effacer": "Effacer la conversation",
         "attente": "Réflexion en cours…", "erreur_service": "Le service du modèle est indisponible : {e}",
@@ -79,6 +85,7 @@ TEXTES = {
         "dialecte": "SQL dialect", "limite_dialecte": "For this dialect, tables and columns are checked, but not the full syntax.",
         "schema": "Database schema", "ex_court": "🛍️ Shop", "perso_court": "✏️ My schema", "spider_court": "🕷️ Spider",
         "coller": "Paste your CREATE TABLE statements", "vide": "Paste your schema in the left menu to get started.",
+        "schema_defaut": "No schema pasted: a sample schema is used.",
         "tuile_tables": "Tables", "tuile_colonnes": "Columns", "tuile_relations": "Relations",
         "effacer": "Clear conversation",
         "attente": "Thinking…", "erreur_service": "The model service is unavailable: {e}",
@@ -647,8 +654,141 @@ st.set_page_config(page_title=NOM, page_icon="🗄️", layout="centered",
                    initial_sidebar_state="expanded")
 st.markdown(f"<style>{CSS}</style>", unsafe_allow_html=True)
 
+# ---------- Connexion / création de compte ----------
+AUTH_CSS = """
+.stApp {
+    background:
+        radial-gradient(700px 500px at 15% 10%, rgba(181,140,255,.45), transparent 60%),
+        radial-gradient(700px 500px at 90% 90%, rgba(79,209,197,.28), transparent 60%),
+        linear-gradient(160deg, #1B1147 0%, #3D2A9B 45%, #7C5CFC 100%);
+    background-attachment: fixed;
+}
+[data-testid="stSidebar"], [data-testid="stSidebarCollapsedControl"] { display: none; }
+.block-container { max-width: 900px; padding-top: 2.5rem; }
+
+/* En-tête : ligne - avatar - ligne */
+.auth-head { display: flex; align-items: center; gap: 0; margin: 0 0 2.2rem; }
+.auth-head .ligne { flex: 1; height: 2px; background: #fff; }
+.auth-head .avatar {
+    width: 78px; height: 78px; border-radius: 50%; display: grid; place-items: center;
+    border: 2px solid #fff; background: rgba(255,255,255,.06);
+}
+
+/* Les deux cartes : même hauteur exacte */
+.st-key-carte_login, .st-key-carte_inscr {
+    height: 400px; box-sizing: border-box; overflow: hidden;
+    background: rgba(255,255,255,.20); border: 1px solid rgba(255,255,255,.35);
+    border-radius: 6px; padding: 1.6rem 1.5rem 1.2rem; backdrop-filter: blur(14px);
+    box-shadow: 0 25px 60px -25px rgba(15,8,60,.8);
+}
+.carte-titre { display: flex; align-items: center; gap: .7rem; margin-bottom: 1.3rem; }
+.carte-titre svg { flex: none; }
+.carte-titre small { display: block; color: rgba(255,255,255,.9); font-size: .74rem; line-height: 1.2; }
+.carte-titre b { display: block; color: #fff; font-size: 1.05rem; letter-spacing: .02em; line-height: 1.3; }
+
+/* Rond « OR » centré verticalement entre les deux cartes */
+.ou { width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center;
+      margin: 177px auto 0; color: #fff; font-weight: 800; font-size: .78rem;
+      border: 2px solid #fff; background: rgba(61,42,155,.9); }
+
+/* Champs */
+.st-key-carte_login [data-baseweb="input"], .st-key-carte_inscr [data-baseweb="input"] {
+    background-color: rgba(40,24,115,.85); border: none; border-radius: 8px;
+}
+.st-key-carte_login input, .st-key-carte_inscr input {
+    background-color: transparent; color: #fff; padding-left: 42px !important;
+    background-repeat: no-repeat; background-position: 13px center; background-size: 18px;
+}
+.st-key-carte_login input::placeholder, .st-key-carte_inscr input::placeholder { color: rgba(255,255,255,.85); }
+.st-key-carte_login input[placeholder="Username"], .st-key-carte_inscr input[placeholder="Username"] {
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='white'><circle cx='12' cy='8' r='4'/><path d='M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7z'/></svg>");
+}
+.st-key-carte_login input[placeholder="Password"], .st-key-carte_inscr input[placeholder="Password"],
+.st-key-carte_inscr input[placeholder="Confirm Password"] {
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><rect x='5' y='11' width='14' height='10' rx='2' fill='white'/><path d='M8 11V8a4 4 0 0 1 8 0v3' fill='none' stroke='white' stroke-width='2'/></svg>");
+}
+.st-key-carte_login button[kind="icon"], .st-key-carte_inscr button[kind="icon"] { color: #fff; }
+.st-key-carte_login [data-testid="stForm"], .st-key-carte_inscr [data-testid="stForm"] { border: none; padding: 0; }
+.st-key-carte_login [data-testid="stCheckbox"] p { color: #fff; font-size: .78rem; }
+
+/* Bouton */
+.st-key-carte_login [data-testid="stFormSubmitButton"] button,
+.st-key-carte_inscr [data-testid="stFormSubmitButton"] button {
+    width: 100%; border: none; color: #fff; font-weight: 800; letter-spacing: .04em;
+    border-radius: 8px; padding: .65rem 0;
+    background: linear-gradient(90deg, #7C5CFC, #B58CFF); box-shadow: 0 10px 28px -10px rgba(124,92,252,.9);
+}
+.st-key-carte_login [data-testid="stFormSubmitButton"] button:hover,
+.st-key-carte_inscr [data-testid="stFormSubmitButton"] button:hover { filter: brightness(1.12); color: #fff; }
+.oubli { text-align: right; color: #fff; font-size: .7rem; margin-top: .6rem; }
+@media (max-width: 760px) { .ou { margin: .5rem auto; } .st-key-carte_login, .st-key-carte_inscr { height: auto; } }
+"""
+
+if "pseudo" not in st.session_state:
+    st.markdown(f"<style>{AUTH_CSS}</style>", unsafe_allow_html=True)
+    icone_user = ('<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.5" '
+                  'stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/>'
+                  '<path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>')
+    fleche = ('<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" '
+              'stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15M13 6l6 6-6 6"/></svg>')
+    plus = ('<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" '
+            'stroke-linecap="round"><path d="M12 4v16M4 12h16"/></svg>')
+    st.markdown(f'<div class="auth-head"><div class="ligne"></div><div class="avatar">{icone_user}</div>'
+                f'<div class="ligne"></div></div>', unsafe_allow_html=True)
+
+    col_a, col_ou, col_b = st.columns([10, 2, 10])
+
+    with col_a:
+        with st.container(key="carte_login"):
+            st.markdown(f'<div class="carte-titre">{fleche}<div><small>Already have an account?</small>'
+                        f'<b>LOG IN HERE</b></div></div>', unsafe_allow_html=True)
+            with st.form("form_login", border=False):
+                p1 = st.text_input("Username", placeholder="Username", label_visibility="collapsed", key="l_user")
+                m1 = st.text_input("Password", placeholder="Password", type="password",
+                                   label_visibility="collapsed", key="l_pass")
+                st.checkbox("Keep me logged in", value=True, key="l_keep")
+                ok1 = st.form_submit_button("LOG IN")
+            st.markdown('<div class="oubli">Forgot your password?</div>', unsafe_allow_html=True)
+            if ok1:
+                try:
+                    r = appel("POST", "/auth/login", timeout=15,
+                              json={"pseudo": p1, "mot_de_passe": m1}).json()
+                    st.session_state.pseudo, st.session_state.token = r["pseudo"], r["token"]
+                    st.rerun()
+                except ErreurAPI as e:
+                    st.error(str(e))
+
+    with col_ou:
+        st.markdown('<div class="ou">OR</div>', unsafe_allow_html=True)
+
+    with col_b:
+        with st.container(key="carte_inscr"):
+            st.markdown(f'<div class="carte-titre">{plus}<div><small>Don\'t have an account?</small>'
+                        f'<b>REGISTER NOW</b></div></div>', unsafe_allow_html=True)
+            with st.form("form_inscr", border=False):
+                p2 = st.text_input("Username", placeholder="Username", label_visibility="collapsed", key="r_user")
+                m2 = st.text_input("Password", placeholder="Password", type="password",
+                                   label_visibility="collapsed", key="r_pass")
+                m3 = st.text_input("Confirm Password", placeholder="Confirm Password", type="password",
+                                   label_visibility="collapsed", key="r_pass2")
+                ok2 = st.form_submit_button("REGISTER")
+            if ok2:
+                if m2 != m3:
+                    st.error("Passwords do not match.")
+                else:
+                    try:
+                        r = appel("POST", "/auth/register", timeout=15,
+                                  json={"pseudo": p2, "mot_de_passe": m2}).json()
+                        st.session_state.pseudo, st.session_state.token = r["pseudo"], r["token"]
+                        st.rerun()
+                    except ErreurAPI as e:
+                        st.error(str(e))
+    st.stop()
+
+PSEUDO = st.session_state.pseudo
+TOKEN = st.session_state.token
 if "session_id" not in st.session_state:
-    st.session_state.session_id = uuid.uuid4().hex
+    st.session_state.session_id = f"{PSEUDO}__{uuid.uuid4().hex}"
 SID = st.session_state.session_id
 
 try:
@@ -657,13 +797,57 @@ except ErreurAPI as e:
     st.error(str(e))
     st.stop()
 
+
+def changer_conversation(nouveau_sid: str):
+    st.session_state.session_id = nouveau_sid
+    st.session_state.pop("derniere_langue", None)
+    st.session_state["spider_cmp"] = {}
+    st.session_state["avis_donnes"] = {}
+    st.session_state.pop("spider_nouveau", None)
+    st.rerun()
+
+
 # ---------- Menu de gauche ----------
-spider_q = None        # question Spider choisie dans le menu
+spider_q = None        # question Spider choisie dans le menu (mode test)
 declencher = False     # vrai si on a cliqué sur « Poser cette question »
 zone_score = None      # emplacement du compteur « corrects / testés »
 with st.sidebar:
+    # 1. Logo, puis la personne connectée
     st.markdown(f'<div class="side-brand"><div class="logo-sm">{ICONE_BD.format(t=18)}</div>'
                 f'<span>{NOM}</span></div>', unsafe_allow_html=True)
+    st.caption(f"👤 {PSEUDO}")
+
+    # 2. Nouvelle conversation, recherche, puis les anciennes conversations
+    if st.button("➕ Nouvelle conversation", use_container_width=True):
+        changer_conversation(f"{PSEUDO}__{uuid.uuid4().hex}")
+    try:
+        convs = appel("GET", f"/conversations/{PSEUDO}", timeout=10,
+                      headers={"X-Token": TOKEN}).json()
+    except ErreurAPI:
+        convs = []
+    recherche = st.text_input("Rechercher", placeholder="🔍 Rechercher une conversation",
+                              label_visibility="collapsed")
+    with st.container(height=260, border=False):
+        for c in convs:
+            if recherche and recherche.lower() not in c["titre"].lower():
+                continue
+            actif = c["session_id"] == SID
+            col_t, col_x = st.columns([5, 1])
+            if col_t.button(("▶ " if actif else "💬 ") + c["titre"], key=f"conv_{c['session_id']}",
+                            use_container_width=True, disabled=actif):
+                changer_conversation(c["session_id"])
+            if col_x.button("✕", key=f"del_{c['session_id']}", help="Supprimer cette conversation"):
+                try:
+                    appel("DELETE", f"/history/{c['session_id']}", timeout=10)
+                except ErreurAPI as e:
+                    st.error(str(e))
+                if actif:
+                    changer_conversation(f"{PSEUDO}__{uuid.uuid4().hex}")
+                st.rerun()
+
+    st.divider()
+
+    # 3. Paramètres
     st.markdown(f"### {T['parametres']}")
     dialectes = sante["dialectes"]
     dialecte = st.selectbox(T["dialecte"], list(dialectes), format_func=lambda d: dialectes[d])
@@ -675,14 +859,22 @@ with st.sidebar:
         st.caption(T["exemples_vide"])
 
     st.divider()
+
+    # 4. Schéma : zone de collage seule ; Boutique sert de schéma par défaut (caché).
+    #    Avec ?dev=1 dans l'adresse, les onglets Boutique / Mon schéma / Spider réapparaissent.
     st.markdown(f"### {T['schema']}")
-    sources = ["ex", "perso"] + (["spider"] if SPIDER_OK else [])
-    if hasattr(st, "segmented_control"):
-        source = st.segmented_control(T["schema"], sources, default="ex",
-                                      format_func=lambda s: T[s + "_court"], label_visibility="collapsed") or "ex"
-    else:  # anciennes versions de Streamlit
-        source = st.radio(T["schema"], sources, format_func=lambda s: T[s + "_court"],
-                          horizontal=True, label_visibility="collapsed")
+    if DEV:
+        sources = ["ex", "perso"] + (["spider"] if SPIDER_OK else [])
+        if hasattr(st, "segmented_control"):
+            source = st.segmented_control(T["schema"], sources, default="ex",
+                                          format_func=lambda s: T[s + "_court"],
+                                          label_visibility="collapsed") or "ex"
+        else:
+            source = st.radio(T["schema"], sources, format_func=lambda s: T[s + "_court"],
+                              horizontal=True, label_visibility="collapsed")
+    else:
+        source = "perso"
+        schema_colle = True
     if source == "ex":
         ddl = appel("GET", "/schema/exemple", timeout=10).json()["ddl"]
     elif source == "spider":
@@ -707,8 +899,22 @@ with st.sidebar:
             st.session_state["spider_res"] = {}
     else:
         ddl = st.text_area(T["coller"], height=220)
+        schema_colle = bool(ddl.strip())
+        if not schema_colle:
+            # Aucun schéma collé : le schéma Boutique est utilisé en arrière-plan (invisible)
+            ddl = appel("GET", "/schema/exemple", timeout=10).json()["ddl"]
     if not sante.get("cle_api_presente"):
         st.warning(T["cle_absente"])
+
+    # Zone remplie plus bas (tuiles, tables, effacer, exporter) : placée AVANT la déconnexion
+    zone_schema = st.container()
+
+    # 5. Déconnexion : toujours en bas du menu
+    st.divider()
+    if st.button("🚪 Se déconnecter", use_container_width=True):
+        for k in ("pseudo", "token", "session_id", "derniere_langue", "spider_cmp", "avis_donnes"):
+            st.session_state.pop(k, None)
+        st.rerun()
 
 # ---------- En-tête et suggestions (remplies plus bas, une fois l'historique connu) ----------
 st.markdown(
@@ -734,18 +940,19 @@ except ErreurAPI as e:
     st.error(str(e))
     st.stop()
 
-with st.sidebar:
-    tables = analyser_ddl(ddl)
-    n_colonnes = sum(len(t["colonnes"]) for t in tables)
-    n_relations = sum(1 for t in tables for c in t["colonnes"] if c["fk"])
-    st.markdown(html_tuiles(info_schema["n_tables"], n_colonnes, n_relations), unsafe_allow_html=True)
-    if tables:
-        st.markdown(html_schema(tables), unsafe_allow_html=True)
-    if source in ("ex", "spider") or not tables:
-        with st.expander(T["voir_schema"]):
-            st.code(ddl, language="sql")
-    for w in info_schema["warnings"]:
-        st.warning(w)
+with zone_schema:
+    if schema_colle or DEV:
+        tables = analyser_ddl(ddl)
+        n_colonnes = sum(len(t["colonnes"]) for t in tables)
+        n_relations = sum(1 for t in tables for c in t["colonnes"] if c["fk"])
+        st.markdown(html_tuiles(info_schema["n_tables"], n_colonnes, n_relations), unsafe_allow_html=True)
+        if tables:
+            st.markdown(html_schema(tables), unsafe_allow_html=True)
+        if source in ("ex", "spider") or not tables:
+            with st.expander(T["voir_schema"]):
+                st.code(ddl, language="sql")
+        for w in info_schema["warnings"]:
+            st.warning(w)
     st.divider()
     if st.button(f"🗑️ {T['effacer']}"):
         try:
@@ -860,7 +1067,7 @@ if nouvelle_erreur:
 
 # ---------- Export (Markdown et PDF) ----------
 if historique:
-    with st.sidebar:
+    with zone_schema:
         with st.popover(f"📥 {T['export_titre']}"):
             contenu = "tout"
             if any(h["mode"] == "fiche" for h in historique):
